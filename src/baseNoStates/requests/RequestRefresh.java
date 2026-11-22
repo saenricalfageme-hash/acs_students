@@ -3,10 +3,19 @@ package baseNoStates.requests;
 import baseNoStates.DirectoryDoors;
 import baseNoStates.Door;
 import java.util.ArrayList;
+
+import baseNoStates.Space;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+// Petició que demana l'estat actual de totes les portes (oberta o tancada, i
+// estat de bloqueig). El simulador la fa servir per pintar-les quan es carrega
+// la pàgina i per actualitzar-les quan canvien soles, sense que hi hagi hagut
+// cap petició (per exemple, quan una porta passa de unlocked_shortly a locked).
 public class RequestRefresh implements Request {
+  private static final Logger logger = LoggerFactory.getLogger(RequestRefresh.class);
   private final ArrayList<JSONObject> jsonsDoors = new ArrayList<>();
 
   @Override
@@ -31,7 +40,7 @@ public class RequestRefresh implements Request {
   // works or not, retrieves the state of all the doors so that the simulator can
   // repaint the readers
   public void process() {
-    for (Door door : DirectoryDoors.getAllDoors()) {
+    for (Door door : DirectoryDoors.getInstance().getAllDoors()) {
       jsonsDoors.add(door.toJson());
     }
   }
