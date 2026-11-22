@@ -15,6 +15,9 @@ import org.slf4j.LoggerFactory;
 // Per això l'únic mètode abstracte és acceptVisitor: les subclasses només han
 // de saber dir al visitant quin tipus d'àrea són.
 public abstract class Area {
+  // Es manté el logger encara que ara no es faci servir, per poder afegir-hi
+  // missatges de log més endavant sense tornar-lo a declarar.
+  @SuppressWarnings("unused")
   private static final Logger logger = LoggerFactory.getLogger(Area.class);
   private final String id;
 

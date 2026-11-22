@@ -7,6 +7,9 @@ import org.slf4j.LoggerFactory;
 // Es fan servir constants per no escriure els textos a mà
 // a cada lloc i evitar errors d'escriptura.
 public final class Actions {
+  // Es manté el logger encara que ara no es faci servir, per poder afegir-hi
+  // missatges de log més endavant sense tornar-lo a declarar.
+  @SuppressWarnings("unused")
   private static final Logger logger = LoggerFactory.getLogger(Actions.class);
   // possible actions in reader and area requests
   public static final String LOCK = "lock";

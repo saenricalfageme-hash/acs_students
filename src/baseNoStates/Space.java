@@ -13,6 +13,9 @@ import org.slf4j.LoggerFactory;
 // En el patró Visitor fa el rol d'element concret: quan rep un visitant, el
 // redirigeix a visitSpace.
 public class Space extends Area {
+  // Es manté el logger encara que ara no es faci servir, per poder afegir-hi
+  // missatges de log més endavant sense tornar-lo a declarar.
+  @SuppressWarnings("unused")
   private static final Logger logger = LoggerFactory.getLogger(Space.class);
   private final ArrayList<Door> doors;
 

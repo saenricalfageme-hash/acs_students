@@ -13,6 +13,9 @@ import org.slf4j.LoggerFactory;
 // redirigeix a visitPartition. Recórrer els fills no és responsabilitat seva,
 // sinó del visitant, que els obté amb getChildren().
 public class Partition extends Area {
+  // Es manté el logger encara que ara no es faci servir, per poder afegir-hi
+  // missatges de log més endavant sense tornar-lo a declarar.
+  @SuppressWarnings("unused")
   private static final Logger logger = LoggerFactory.getLogger(Partition.class);
   private final ArrayList<Area> children; // Àrees o spaces fills
 

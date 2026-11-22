@@ -1,0 +1,68 @@
+<configuration>
+
+    <!-- Missatges a la consola -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Missatges a un fitxer HTML (es crea a la carpeta arrel del projecte) -->
+    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="ch.qos.logback.classic.html.HTMLLayout">
+                <pattern>%d{HH:mm:ss}%thread%level%logger%msg</pattern>
+            </layout>
+        </encoder>
+        <file>log.html</file>
+    </appender>
+
+    <!-- ============================================================== -->
+    <!-- Deixeu descomentada NOMES UNA de les tres opcions de sota.      -->
+    <!-- Per canviar el nivell, canvieu level="debug" per "info" o "warn" -->
+    <!-- ============================================================== -->
+
+    <!-- OPCIO 1: nomes classes de la primera fita -->
+    <!--
+    <logger name="baseNoStates.Main" level="debug"/>
+    <logger name="baseNoStates.WebServer" level="debug"/>
+    <logger name="baseNoStates.requests" level="debug"/>
+    <logger name="baseNoStates.Door" level="debug"/>
+    <logger name="baseNoStates.DoorState" level="debug"/>
+    <logger name="baseNoStates.Locked" level="debug"/>
+    <logger name="baseNoStates.Unlocked" level="debug"/>
+    <logger name="baseNoStates.UnlockedShortly" level="debug"/>
+    <logger name="baseNoStates.Propped" level="debug"/>
+    <logger name="baseNoStates.Clock" level="debug"/>
+    <logger name="baseNoStates.Area" level="debug"/>
+    <logger name="baseNoStates.Space" level="debug"/>
+    <logger name="baseNoStates.Partition" level="debug"/>
+    <logger name="baseNoStates.DirectoryAreas" level="debug"/>
+    <logger name="baseNoStates.DirectoryDoors" level="debug"/>
+    <logger name="baseNoStates.DirectoryUsers" level="debug"/>
+    <logger name="baseNoStates.DirectoryUserGroups" level="debug"/>
+    <logger name="baseNoStates.User" level="debug"/>
+    <logger name="baseNoStates.UserGroup" level="debug"/>
+    <logger name="baseNoStates.Schedule" level="debug"/>
+    <logger name="baseNoStates.Actions" level="debug"/>
+    -->
+
+    <!-- OPCIO 2: nomes classes d'aquesta fita (el patro Visitor) -->
+    <!--
+    <logger name="baseNoStates.FindAreaByIdVisitor" level="debug"/>
+    <logger name="baseNoStates.GetDoorsGivingAccessVisitor" level="debug"/>
+    <logger name="baseNoStates.GetSpacesVisitor" level="debug"/>
+    -->
+
+    <!-- OPCIO 3: totes les classes -->
+
+    <logger name="baseNoStates" level="debug"/>
+
+
+    <!-- Per defecte no es mostra res: nomes surt el que activin les opcions -->
+    <root level="off">
+        <appender-ref ref="STDOUT" />
+        <appender-ref ref="FILE" />
+    </root>
+
+</configuration>

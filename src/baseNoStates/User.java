@@ -9,7 +9,13 @@ import org.slf4j.LoggerFactory;
 // L'usuari no guarda els seus permisos: els obté del grup al qual pertany
 // (UserGroup). Així, per canviar què pot fer algú, n'hi ha prou de canviar-lo
 // de grup.
+// No es converteix en record perquè canviaria l'API pública de la classe
+// (getName() passaria a ser name(), etc.).
+@SuppressWarnings("ClassCanBeRecord")
 public class User {
+  // Es manté el logger encara que ara no es faci servir, per poder afegir-hi
+  // missatges de log més endavant sense tornar-lo a declarar.
+  @SuppressWarnings("unused")
   private static final Logger logger = LoggerFactory.getLogger(User.class);
   private final String name;
   private final String credential;

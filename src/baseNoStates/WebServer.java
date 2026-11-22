@@ -25,6 +25,10 @@ public class WebServer {
   private static final DateTimeFormatter formatter =
       DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
+  // El bucle infinit és intencionat: el servidor escolta connexions fins que
+  // l'usuari n'atura l'execució. El socket ha de quedar obert mentre el servidor
+  // funcioni; posar-lo en un try-with-resources canviaria el moment en què es tanca.
+  @SuppressWarnings({"InfiniteLoopStatement", "resource"})
   public WebServer() {
     try {
       ServerSocket serverConnect = new ServerSocket(PORT);
@@ -40,8 +44,9 @@ public class WebServer {
     }
   }
 
-  private class SocketThread extends Thread {
-    // as an inner class, SocketThread sees WebServer attributes
+  private static class SocketThread extends Thread {
+    // És static perquè no necessita cap objecte WebServer: només fa servir
+    // atributs static (logger i formatter).
     private final Socket insocked; // client connection via Socket class
 
     SocketThread(Socket insocket) {

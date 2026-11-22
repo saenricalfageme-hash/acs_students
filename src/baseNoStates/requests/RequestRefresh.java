@@ -3,8 +3,6 @@ package baseNoStates.requests;
 import baseNoStates.DirectoryDoors;
 import baseNoStates.Door;
 import java.util.ArrayList;
-
-import baseNoStates.Space;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -15,6 +13,9 @@ import org.slf4j.LoggerFactory;
 // la pàgina i per actualitzar-les quan canvien soles, sense que hi hagi hagut
 // cap petició (per exemple, quan una porta passa de unlocked_shortly a locked).
 public class RequestRefresh implements Request {
+  // Es manté el logger encara que ara no es faci servir, per poder afegir-hi
+  // missatges de log més endavant sense tornar-lo a declarar.
+  @SuppressWarnings("unused")
   private static final Logger logger = LoggerFactory.getLogger(RequestRefresh.class);
   private final ArrayList<JSONObject> jsonsDoors = new ArrayList<>();
 

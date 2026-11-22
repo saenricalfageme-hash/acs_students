@@ -22,6 +22,9 @@ public class FindAreaByIdVisitor implements Visitor {
     return areaFound;
   }
 
+  // El missatge "Area {} found" es repeteix a visitPartition; es manté igual per
+  // no canviar el text dels missatges de log.
+  @SuppressWarnings("LoggingSimilarMessage")
   @Override
   public void visitSpace(Space space) {
     logger.debug("Visiting space {} looking for {}", space.getId(), idToFind);
@@ -31,6 +34,9 @@ public class FindAreaByIdVisitor implements Visitor {
     }
   }
 
+  // El missatge "Area {} found" es repeteix a visitSpace; es manté igual per
+  // no canviar el text dels missatges de log.
+  @SuppressWarnings("LoggingSimilarMessage")
   @Override
   public void visitPartition(Partition partition) {
     logger.debug("Visiting partition {} looking for {}", partition.getId(), idToFind);

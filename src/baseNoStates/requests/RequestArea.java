@@ -35,6 +35,9 @@ public class RequestArea implements Request {
     this.now = now;
   }
 
+  // No es fa servir ara mateix, però no es pot esborrar codi: és un getter públic
+  // de la petició.
+  @SuppressWarnings("unused")
   public String getAction() {
     return action;
   }

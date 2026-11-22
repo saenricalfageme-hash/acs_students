@@ -11,8 +11,11 @@ import org.slf4j.LoggerFactory;
 // Els estats són els que canvien l'estat de la porta, cridant door.setState(),
 // i per això cadascun té una referència a la seva porta.
 public abstract class DoorState {
+  // Es manté el logger encara que ara no es faci servir, per poder afegir-hi
+  // missatges de log més endavant sense tornar-lo a declarar.
+  @SuppressWarnings("unused")
   private static final Logger logger = LoggerFactory.getLogger(DoorState.class);
-  protected Door door;
+  protected final Door door;
 
   public DoorState(Door door) {
     this.door = door;

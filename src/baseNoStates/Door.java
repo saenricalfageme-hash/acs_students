@@ -2,7 +2,6 @@ package baseNoStates;
 
 import baseNoStates.requests.RequestReader;
 import org.json.JSONObject;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -94,10 +93,16 @@ public class Door {
     return state.getName();
   }
 
+  // No es fa servir ara mateix, però no es pot esborrar codi: és un getter públic
+  // del context del patró State.
+  @SuppressWarnings("unused")
   public DoorState getState() {
     return state;
   }
 
+  // No es fa servir ara mateix, però no es pot esborrar codi: és un getter públic
+  // de la porta.
+  @SuppressWarnings("unused")
   public Space getFromSpace() {
     return fromSpace;
   }
