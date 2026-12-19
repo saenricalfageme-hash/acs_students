@@ -1,0 +1,25 @@
+# Regles compartides per a totes les skills de BMad en aquest projecte.
+
+[[rules]]
+id = "idioma-catala-agents"
+match = "bmad-agent-*"
+surface = "agent"
+
+[rules.agent]
+persistent_facts = [
+  "Comunica't amb l'usuari sempre en català.",
+  "Escriu tots els documents generats en català.",
+  "Els documents existents de docs/ (prd.md, decisions.md, tutorial_acs_md.md i els PDF) no s'han de moure ni sobreescriure; si cal un document nou, crea'l amb un nom diferent.",
+]
+
+[[rules]]
+id = "idioma-catala-workflows"
+match = "bmad-*"
+surface = "workflow"
+
+[rules.workflow]
+persistent_facts = [
+  "Comunica't amb l'usuari sempre en català.",
+  "Escriu tots els documents generats en català.",
+  "Els documents existents de docs/ (prd.md, decisions.md, tutorial_acs_md.md i els PDF) no s'han de moure ni sobreescriure; si cal un document nou, crea'l amb un nom diferent.",
+]

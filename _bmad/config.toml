@@ -1,0 +1,6 @@
+[core]
+project_name = "acs_students"
+output_folder = "{project-root}/docs"
+
+[modules.method]
+repo_topology = "monorepo"
