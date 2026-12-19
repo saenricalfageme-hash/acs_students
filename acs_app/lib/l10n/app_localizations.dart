@@ -268,6 +268,18 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'El grup {group} no té accés a aquest espai'**
   String reasonSpaceNotAllowed(String group);
+
+  /// Capçalera de la secció de particions (plantes) a la llista d'àrees.
+  ///
+  /// In ca, this message translates to:
+  /// **'Plantes'**
+  String get sectionFloors;
+
+  /// Capçalera de la secció d'espais a la llista d'àrees.
+  ///
+  /// In ca, this message translates to:
+  /// **'Espais'**
+  String get sectionSpaces;
 }
 
 class _AppLocalizationsDelegate

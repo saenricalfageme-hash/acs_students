@@ -111,4 +111,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String reasonSpaceNotAllowed(String group) {
     return 'El grupo $group no tiene acceso a este espacio';
   }
+
+  @override
+  String get sectionFloors => 'Plantas';
+
+  @override
+  String get sectionSpaces => 'Espacios';
 }

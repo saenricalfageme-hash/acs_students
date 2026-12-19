@@ -78,13 +78,9 @@ class _ScreenPartitionState extends State<ScreenPartition> {
               children: <Widget>[
                 if (snapshot.hasError) const ErrorBanner(),
                 Expanded(
-                  child: ListView.separated(
+                  child: ListView(
                     padding: const EdgeInsets.all(16.0),
-                    itemCount: root.children.length,
-                    itemBuilder: (BuildContext context, int i) =>
-                        _buildRow(root.children[i]),
-                    separatorBuilder: (BuildContext context, int index) =>
-                        const Divider(),
+                    children: _buildItems(root),
                   ),
                 ),
               ],
@@ -122,6 +118,35 @@ class _ScreenPartitionState extends State<ScreenPartition> {
           onPressed: () => navigateHome(context),
         ),
       ],
+    );
+  }
+
+  // Plantes (particions) abans que Espais, cadascuna en l'ordre del servidor.
+  // La capçalera només es mostra si hi ha fills dels dos tipus.
+  List<Widget> _buildItems(Area root) {
+    final List<Area> floors = root.children.whereType<Partition>().toList();
+    final List<Area> spaces = root.children.whereType<Space>().toList();
+    final bool showHeaders = floors.isNotEmpty && spaces.isNotEmpty;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<Widget> items = <Widget>[];
+    void addSection(String title, List<Area> areas) {
+      if (areas.isEmpty) return;
+      if (showHeaders) items.add(_buildHeader(title));
+      for (int i = 0; i < areas.length; i++) {
+        if (i > 0) items.add(const Divider());
+        items.add(_buildRow(areas[i]));
+      }
+    }
+
+    addSection(l10n.sectionFloors, floors);
+    addSection(l10n.sectionSpaces, spaces);
+    return items;
+  }
+
+  Widget _buildHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 4.0),
+      child: Text(title, style: Theme.of(context).textTheme.titleMedium),
     );
   }
 

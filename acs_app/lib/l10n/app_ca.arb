@@ -166,5 +166,13 @@
         "type": "String"
       }
     }
+  },
+  "sectionFloors": "Plantes",
+  "@sectionFloors": {
+    "description": "Capçalera de la secció de particions (plantes) a la llista d'àrees."
+  },
+  "sectionSpaces": "Espais",
+  "@sectionSpaces": {
+    "description": "Capçalera de la secció d'espais a la llista d'àrees."
   }
 }

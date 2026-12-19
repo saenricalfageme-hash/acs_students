@@ -27,5 +27,7 @@
   "reasonNoGroup": "El usuario {user} no tiene ningún grupo asignado",
   "reasonActionNotAllowed": "La acción {action} no está permitida para el grupo {group}",
   "reasonOutsideSchedule": "Ahora no está dentro del horario del grupo {group}",
-  "reasonSpaceNotAllowed": "El grupo {group} no tiene acceso a este espacio"
+  "reasonSpaceNotAllowed": "El grupo {group} no tiene acceso a este espacio",
+  "sectionFloors": "Plantas",
+  "sectionSpaces": "Espacios"
 }

@@ -1134,4 +1134,134 @@ void main() {
       });
     });
   });
+
+  group('Història 1.4: plantes separades dels espais', () {
+    Future<void> chooseLanguage(WidgetTester tester, String name) async {
+      await tester.tap(find.text('CA'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('E01-REQ-15: l\'arrel mostra Plantes abans d\'Espais', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        final double floors = tester.getTopLeft(find.text('Plantes')).dy;
+        final double spaces = tester.getTopLeft(find.text('Espais')).dy;
+        expect(floors, lessThan(spaces));
+        double y(String id) => tester.getTopLeft(find.text(id)).dy;
+        expect(y('basement'), greaterThan(floors));
+        expect(y('basement'), lessThan(y('ground_floor')));
+        expect(y('ground_floor'), lessThan(y('floor1')));
+        expect(y('floor1'), lessThan(spaces));
+        expect(y('stairs'), greaterThan(spaces));
+        expect(y('stairs'), lessThan(y('exterior')));
+      });
+    });
+
+    testWidgets('E01-REQ-15: fills mesclats mantenen l\'ordre dins de cada '
+        'secció', (WidgetTester tester) async {
+      final FakeServer server = FakeServer();
+      server.bodies['ROOT'] =
+          '{"areas":[{"access_doors":[],"id":"s1","class":"space"},'
+          '{"id":"p1","class":"partition"},'
+          '{"access_doors":[],"id":"s2","class":"space"},'
+          '{"id":"p2","class":"partition"}],'
+          '"id":"building","class":"partition"}';
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        double y(String id) => tester.getTopLeft(find.text(id)).dy;
+        expect(y('Plantes'), lessThan(y('p1')));
+        expect(y('p1'), lessThan(y('p2')));
+        expect(y('p2'), lessThan(y('Espais')));
+        expect(y('Espais'), lessThan(y('s1')));
+        expect(y('s1'), lessThan(y('s2')));
+      });
+    });
+
+    testWidgets('E01-REQ-16: només espais, sense capçalera', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('ground_floor'));
+        await tester.pumpAndSettle();
+        expect(find.text('room1'), findsOneWidget);
+        expect(find.text('hall'), findsOneWidget);
+        expect(find.text('Plantes'), findsNothing);
+        expect(find.text('Espais'), findsNothing);
+      });
+    });
+
+    testWidgets('E01-REQ-16: només particions, sense capçalera', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.bodies['ROOT'] =
+          '{"areas":[{"id":"p1","class":"partition"},'
+          '{"id":"p2","class":"partition"}],'
+          '"id":"building","class":"partition"}';
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        expect(find.text('p1'), findsOneWidget);
+        expect(find.text('p2'), findsOneWidget);
+        expect(find.text('Plantes'), findsNothing);
+        expect(find.text('Espais'), findsNothing);
+      });
+    });
+
+    testWidgets('E01-REQ-17: capçaleres en castellà i anglès', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester, systemLocale: const Locale('es'));
+        await tester.pumpAndSettle();
+        expect(find.text('Plantas'), findsOneWidget);
+        expect(find.text('Espacios'), findsOneWidget);
+      });
+      await withServer(server, () async {
+        await pumpApp(tester, systemLocale: const Locale('en'));
+        await tester.pumpAndSettle();
+        expect(find.text('Floors'), findsOneWidget);
+        expect(find.text('Spaces'), findsOneWidget);
+      });
+    });
+
+    testWidgets('E01-REQ-17: canviar d\'idioma tradueix les capçaleres', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        expect(find.text('Plantes'), findsOneWidget);
+        await chooseLanguage(tester, 'English');
+        expect(find.text('Floors'), findsOneWidget);
+        expect(find.text('Spaces'), findsOneWidget);
+        expect(find.text('Plantes'), findsNothing);
+      });
+    });
+
+    testWidgets('INV-7: servidor caigut, error llegible', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer()..serverDown = true;
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.text('Plantes'), findsNothing);
+        expect(find.textContaining('No s\'ha pogut connectar'), findsOneWidget);
+      });
+    });
+  });
 }
