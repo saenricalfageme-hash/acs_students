@@ -12,25 +12,40 @@ class DoorStateBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations texts = AppLocalizations.of(context);
+    final String label = doorStateText(AppLocalizations.of(context), state);
     switch (state) {
       case 'locked':
-        return _Badge(Icons.lock, Colors.red, texts.stateLocked);
+        return _Badge(Icons.lock, Colors.red, label);
       case 'unlocked':
-        return _Badge(Icons.lock_open, Colors.green, texts.stateUnlocked);
+        return _Badge(Icons.lock_open, Colors.green, label);
       case 'unlocked_shortly':
-        return _Badge(
-          Icons.lock_clock,
-          Colors.orange,
-          texts.stateUnlockedShortly,
-        );
+        return _Badge(Icons.lock_clock, Colors.orange, label);
       case 'propped':
-        return _Badge(Icons.warning_amber, Colors.amber, texts.statePropped);
+        return _Badge(Icons.warning_amber, Colors.amber, label);
       default:
-        return _Badge(Icons.help_outline, Colors.grey, texts.stateUnknown);
+        return _Badge(Icons.help_outline, Colors.grey, label);
     }
   }
 }
+
+// Text de l'estat i de l'obertura, el mateix dels badges.
+String doorStateText(AppLocalizations texts, String state) {
+  switch (state) {
+    case 'locked':
+      return texts.stateLocked;
+    case 'unlocked':
+      return texts.stateUnlocked;
+    case 'unlocked_shortly':
+      return texts.stateUnlockedShortly;
+    case 'propped':
+      return texts.statePropped;
+    default:
+      return texts.stateUnknown;
+  }
+}
+
+String doorClosedText(AppLocalizations texts, bool closed) =>
+    closed ? texts.doorClosed : texts.doorOpen;
 
 class DoorClosedBadge extends StatelessWidget {
   final bool closed;

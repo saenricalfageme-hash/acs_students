@@ -15,5 +15,17 @@
   "languageTooltip": "Idioma",
   "languageCatalan": "Català",
   "languageSpanish": "Español",
-  "languageEnglish": "English"
+  "languageEnglish": "English",
+  "tooltipLock": "Bloquear",
+  "tooltipUnlock": "Desbloquear",
+  "tooltipOpen": "Abrir",
+  "tooltipClose": "Cerrar",
+  "actionResult": "{doorId}: {state}, {closed}",
+  "actionDenied": "{doorId}: acción no permitida. {reasons}",
+  "actionError": "{doorId}: no se ha podido enviar la acción. Comprueba la conexión con el servidor.",
+  "reasonUserNotFound": "El usuario no existe",
+  "reasonNoGroup": "El usuario {user} no tiene ningún grupo asignado",
+  "reasonActionNotAllowed": "La acción {action} no está permitida para el grupo {group}",
+  "reasonOutsideSchedule": "Ahora no está dentro del horario del grupo {group}",
+  "reasonSpaceNotAllowed": "El grupo {group} no tiene acceso a este espacio"
 }

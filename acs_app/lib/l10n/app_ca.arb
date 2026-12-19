@@ -71,5 +71,100 @@
   "languageEnglish": "English",
   "@languageEnglish": {
     "description": "Nom de l'anglès en anglès, igual a tots els idiomes."
+  },
+  "tooltipLock": "Bloqueja",
+  "@tooltipLock": {
+    "description": "Tooltip del botó que bloqueja una porta."
+  },
+  "tooltipUnlock": "Desbloqueja",
+  "@tooltipUnlock": {
+    "description": "Tooltip del botó que desbloqueja una porta."
+  },
+  "tooltipOpen": "Obre",
+  "@tooltipOpen": {
+    "description": "Tooltip del botó que obre una porta."
+  },
+  "tooltipClose": "Tanca",
+  "@tooltipClose": {
+    "description": "Tooltip del botó que tanca una porta."
+  },
+  "actionResult": "{doorId}: {state}, {closed}",
+  "@actionResult": {
+    "description": "Resultat d'una acció autoritzada: estat i obertura posteriors.",
+    "placeholders": {
+      "doorId": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      },
+      "closed": {
+        "type": "String"
+      }
+    }
+  },
+  "actionDenied": "{doorId}: acció no permesa. {reasons}",
+  "@actionDenied": {
+    "description": "Acció rebutjada pel servidor, amb els motius ja traduïts.",
+    "placeholders": {
+      "doorId": {
+        "type": "String"
+      },
+      "reasons": {
+        "type": "String"
+      }
+    }
+  },
+  "actionError": "{doorId}: no s'ha pogut enviar l'acció. Comprova la connexió amb el servidor.",
+  "@actionError": {
+    "description": "Error de xarxa en enviar una acció.",
+    "placeholders": {
+      "doorId": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonUserNotFound": "L'usuari no existeix",
+  "@reasonUserNotFound": {
+    "description": "Motiu del servidor: user doesn't exists."
+  },
+  "reasonNoGroup": "L'usuari {user} no té cap grup assignat",
+  "@reasonNoGroup": {
+    "description": "Motiu del servidor: l'usuari no té grup.",
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonActionNotAllowed": "L'acció {action} no està permesa per al grup {group}",
+  "@reasonActionNotAllowed": {
+    "description": "Motiu del servidor: acció no permesa al grup.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonOutsideSchedule": "Ara no és dins l'horari del grup {group}",
+  "@reasonOutsideSchedule": {
+    "description": "Motiu del servidor: fora de l'horari del grup.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonSpaceNotAllowed": "El grup {group} no té accés a aquest espai",
+  "@reasonSpaceNotAllowed": {
+    "description": "Motiu del servidor: el grup no pot estar en l'espai.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
   }
 }

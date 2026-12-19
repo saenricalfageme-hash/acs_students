@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:acs_app/core/api_client.dart';
+import 'package:acs_app/core/date_utils.dart';
 import 'package:acs_app/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:logger/logger.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Respostes de get_children indexades per l'id que es demana.
@@ -39,9 +42,30 @@ class FakeServer {
   int statusCode = 200;
   bool neverAnswers = false;
   Duration delay = Duration.zero;
+  // Peticions reader: es registren a part, i la resposta és la de readerBody
+  // (un cop acabat readerDelay) o, si readerStatus no és 200, aquest codi.
+  final List<Uri> readerRequests = <Uri>[];
+  String readerBody =
+      '{"authorized":true,"action":"open","doorId":"D3","closed":false,'
+      '"state":"unlocked","reasons":[]}';
+  Duration readerDelay = Duration.zero;
+  int readerStatus = 200;
+  bool readerDown = false;
 
   late final MockClient client = MockClient((http.Request req) async {
+    if (req.url.path == '/reader') {
+      readerRequests.add(req.url);
+      if (readerDelay > Duration.zero) {
+        await Future<void>.delayed(readerDelay);
+      }
+      if (readerDown) throw http.ClientException('caiguda', req.url);
+      if (readerStatus != 200) return http.Response('', readerStatus);
+      return http.Response(readerBody, 200);
+    }
     requested.add(req.url.query);
+    // El servidor real decideix la resposta en rebre la petició, no quan
+    // l'acaba d'enviar: així un refresc endarrerit porta dades velles.
+    final String? body = bodies[req.url.query];
     if (delay > Duration.zero) {
       await Future<void>.delayed(delay);
     }
@@ -54,7 +78,7 @@ class FakeServer {
     if (statusCode != 200) {
       return http.Response('', statusCode);
     }
-    return http.Response(bodies[req.url.query]!, 200);
+    return http.Response(body!, 200);
   });
 }
 
@@ -76,6 +100,12 @@ Future<void> pumpApp(
   setSystemLocale(tester, systemLocale);
   await tester.pumpWidget(const MyApp());
 }
+
+// Icona d'un badge d'estat (mida 20): les files també tenen botons d'icona
+// amb les mateixes icones (història 3.1).
+Finder badgeIcon(IconData icon) => find.byWidgetPredicate(
+  (Widget w) => w is Icon && w.icon == icon && w.size == 20,
+);
 
 void main() {
   testWidgets('INV-6: mentre es carrega es veu l\'indicador i el botó Home', (
@@ -292,8 +322,8 @@ void main() {
           Icons.warning_amber: Colors.amber,
         };
         expected.forEach((IconData icon, Color color) {
-          expect(find.byIcon(icon), findsOneWidget);
-          expect(tester.widget<Icon>(find.byIcon(icon)).color, color);
+          expect(badgeIcon(icon), findsOneWidget);
+          expect(tester.widget<Icon>(badgeIcon(icon)).color, color);
         });
         for (final String text in <String>[
           'Bloquejada',
@@ -322,7 +352,7 @@ void main() {
       await withServer(server, () async {
         await openHall(tester);
         expect(tester.takeException(), isNull);
-        expect(find.byIcon(Icons.help_outline), findsOneWidget);
+        expect(badgeIcon(Icons.help_outline), findsOneWidget);
         expect(find.text('Estat desconegut'), findsOneWidget);
       });
     });
@@ -339,8 +369,8 @@ void main() {
         await openHall(tester);
         expect(find.text('Tancada'), findsOneWidget);
         expect(find.text('Oberta'), findsOneWidget);
-        final Finder closedIcon = find.byIcon(Icons.door_front_door_outlined);
-        final Finder openIcon = find.byIcon(Icons.meeting_room_outlined);
+        final Finder closedIcon = badgeIcon(Icons.door_front_door_outlined);
+        final Finder openIcon = badgeIcon(Icons.meeting_room_outlined);
         expect(closedIcon, findsOneWidget);
         expect(openIcon, findsOneWidget);
         expect(tester.widget<Icon>(closedIcon).color, isNull);
@@ -400,7 +430,7 @@ void main() {
       await withServer(server, () async {
         await openHall(tester);
         expect(count(server, 'hall'), 1);
-        expect(find.byIcon(Icons.lock), findsNothing);
+        expect(badgeIcon(Icons.lock), findsNothing);
 
         // El simulador bloqueja D3.
         server.bodies['hall'] = hallWith(<String>[
@@ -412,7 +442,7 @@ void main() {
         await tester.pump();
         expect(count(server, 'hall'), 2);
         expect(find.text('Bloquejada'), findsOneWidget);
-        expect(find.byIcon(Icons.lock), findsOneWidget);
+        expect(badgeIcon(Icons.lock), findsOneWidget);
 
         await tester.pump(const Duration(seconds: 5));
         expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -733,5 +763,375 @@ void main() {
         });
       });
     }
+  });
+
+  group('Història 3.1: accions sobre portes', () {
+    String door(String id, String state, {bool closed = true}) =>
+        '{"fromSpace":"exterior","toSpace":"hall","closed":$closed,'
+        '"id":"$id","state":"$state"}';
+
+    String hallWith(List<String> doors) =>
+        '{"access_doors":[${doors.join(',')}],"id":"hall","class":"space"}';
+
+    String reply(
+      bool authorized,
+      String state,
+      bool closed, [
+      List<String> reasons = const <String>[],
+    ]) =>
+        '{"authorized":$authorized,"action":"x","doorId":"D3",'
+        '"closed":$closed,"state":"$state","reasons":'
+        '[${reasons.map((String r) => '"$r"').join(',')}]}';
+
+    Future<void> openHall(WidgetTester tester) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ground_floor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('hall'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> leave(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 16));
+    }
+
+    testWidgets('E03-REQ-01: botons segons l\'estat i l\'obertura', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      final Map<String, List<String>> cases = <String, List<String>>{
+        'locked,true': <String>['Desbloqueja'],
+        'unlocked,true': <String>['Obre', 'Bloqueja'],
+        'unlocked,false': <String>['Tanca'],
+        'unlocked_shortly,true': <String>['Obre'],
+        'unlocked_shortly,false': <String>['Tanca'],
+        'propped,false': <String>['Tanca'],
+        'broken,true': <String>[],
+      };
+      const List<String> all = <String>[
+        'Desbloqueja',
+        'Obre',
+        'Bloqueja',
+        'Tanca',
+      ];
+      await withServer(server, () async {
+        for (final MapEntry<String, List<String>> c in cases.entries) {
+          final List<String> p = c.key.split(',');
+          server.bodies['hall'] = hallWith(<String>[
+            door('D3', p[0], closed: p[1] == 'true'),
+          ]);
+          await openHall(tester);
+          for (final String t in all) {
+            expect(
+              find.byTooltip(t),
+              c.value.contains(t) ? findsOneWidget : findsNothing,
+              reason: '${c.key} $t',
+            );
+          }
+          await leave(tester);
+        }
+      });
+    });
+
+    testWidgets('E03-REQ-01: icones, tooltips traduïts i cap text', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.bodies['hall'] = hallWith(<String>[
+        door('D1', 'locked'),
+        door('D2', 'unlocked'),
+        door('D3', 'unlocked', closed: false),
+      ]);
+      await withServer(server, () async {
+        await pumpApp(tester, systemLocale: const Locale('en'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('ground_floor'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('hall'));
+        await tester.pumpAndSettle();
+        for (final String t in <String>['Unlock', 'Open', 'Lock', 'Close']) {
+          expect(find.byTooltip(t), findsWidgets);
+        }
+        expect(
+          find.descendant(
+            of: find.byType(IconButton),
+            matching: find.byType(Text),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(IconButton),
+            matching: find.byIcon(Icons.lock),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(IconButton),
+            matching: find.byIcon(Icons.lock_open),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(IconButton),
+            matching: find.byIcon(Icons.meeting_room_outlined),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(IconButton),
+            matching: find.byIcon(Icons.door_front_door_outlined),
+          ),
+          findsOneWidget,
+        );
+        await leave(tester);
+        setSystemLocale(tester, const Locale('es'));
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('ground_floor'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('hall'));
+        await tester.pumpAndSettle();
+        for (final String t in <String>[
+          'Desbloquear',
+          'Abrir',
+          'Bloquear',
+          'Cerrar',
+        ]) {
+          expect(find.byTooltip(t), findsWidgets);
+        }
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E03-REQ-02 / E03-REQ-04: petició reader i resultat', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await openHall(tester);
+        final int before = server.requested.length;
+        server.bodies['hall'] = hallWith(<String>[
+          door('D3', 'unlocked', closed: false),
+          door('D4', 'unlocked'),
+        ]);
+        server.readerBody = reply(true, 'unlocked', false);
+        await tester.tap(find.byTooltip('Obre').first);
+        await tester.pumpAndSettle();
+        expect(server.readerRequests, hasLength(1));
+        final Uri u = server.readerRequests.single;
+        expect(u.queryParameters['credential'], '11343');
+        expect(u.queryParameters['action'], 'open');
+        expect(u.queryParameters['doorId'], 'D3');
+        expect(
+          u.queryParameters['datetime'],
+          matches(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'),
+        );
+        expect(find.text('D3: Desbloquejada, Oberta'), findsOneWidget);
+        expect(server.requested.length, before + 1);
+        // La llista té l'estat posterior: D3 ara només es pot tancar.
+        expect(find.byTooltip('Tanca'), findsOneWidget);
+        await leave(tester);
+      });
+    });
+
+    test('INV-8: format de la data i l\'hora', () {
+      expect(formatDateTime(DateTime(2026, 12, 9, 15, 5)), '2026-12-09T15:05');
+      expect(formatDateTime(DateTime(2026, 1, 2, 0, 0)), '2026-01-02T00:00');
+      expect(formatDateTime(DateTime(2026, 1, 2, 23, 59)), '2026-01-02T23:59');
+    });
+
+    test('E03-REQ-02: sendReader envia l\'hora rebuda', () async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await sendReader('D3', 'open', now: DateTime(2026, 12, 9, 15, 5));
+        expect(
+          server.readerRequests.single.toString(),
+          'http://localhost:8080/reader?credential=11343&action=open'
+          '&datetime=2026-12-09T15:05&doorId=D3',
+        );
+      });
+    });
+
+    testWidgets('E03-REQ-03 / INV-6: indicador, botons desactivats i cap '
+        'refresc durant l\'acció', (WidgetTester tester) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await openHall(tester);
+        final int before = server.requested.length;
+        server.readerDelay = const Duration(seconds: 8);
+        server.readerBody = reply(true, 'unlocked', false);
+        await tester.tap(find.byTooltip('Obre').first);
+        await tester.pump();
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        int disabled = 0;
+        for (final Element e in find.byType(IconButton).evaluate()) {
+          final IconButton b = e.widget as IconButton;
+          if (<String>['Obre', 'Bloqueja'].contains(b.tooltip)) {
+            expect(b.onPressed, isNull);
+            disabled++;
+          }
+        }
+        // D4 conserva els seus botons, desactivats: el bucle no és buit.
+        expect(disabled, 2);
+        await tester.pump(const Duration(seconds: 6));
+        expect(server.requested.length, before);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpAndSettle();
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(server.requested.length, before + 1);
+        await leave(tester);
+      });
+    });
+
+    testWidgets(
+      'E03-REQ-04: la càrrega posterior guanya un refresc endarrerit',
+      (WidgetTester tester) async {
+        final FakeServer server = FakeServer();
+        await withServer(server, () async {
+          await openHall(tester);
+          // El refresc de t = 5 s queda en curs amb l'estat vell.
+          server.delay = const Duration(seconds: 3);
+          await tester.pump(const Duration(seconds: 5));
+          await tester.pump();
+          server.delay = Duration.zero;
+          server.bodies['hall'] = hallWith(<String>[door('D3', 'locked')]);
+          server.readerBody = reply(true, 'locked', true);
+          await tester.tap(find.byTooltip('Obre').first);
+          // El refresc vell acaba a t = 8 s; el periòdic següent és a 10 s i
+          // taparia l'efecte, així que no s'hi arriba.
+          await tester.pump(const Duration(seconds: 3, milliseconds: 100));
+          await tester.pumpAndSettle();
+          expect(find.text('D3: Bloquejada, Tancada'), findsOneWidget);
+          expect(find.byTooltip('Desbloqueja'), findsOneWidget);
+          // Canviar d'idioma reconstrueix la pantalla amb el que té guardat:
+          // si el refresc endarrerit hi hagués escrit l'estat vell, D3 ja no
+          // tindria el botó de desbloquejar.
+          await tester.tap(find.text('CA'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('English'));
+          await tester.pumpAndSettle();
+          expect(find.byTooltip('Unlock'), findsOneWidget);
+          await leave(tester);
+        });
+      },
+    );
+
+    testWidgets('E03-REQ-05/06: rebutjada, amb els motius traduïts', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await openHall(tester);
+        server.readerBody = reply(false, 'unlocked', true, <String>[
+          'Not allowed action open for group employees',
+          'Door jammed',
+        ]);
+        await tester.tap(find.byTooltip('Obre').first);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining(
+            "L'acció open no està permesa per al grup employees",
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Door jammed'), findsOneWidget);
+        expect(find.byTooltip('Obre'), findsNWidgets(2));
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E03-REQ-06: els cinc motius coneguts', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await openHall(tester);
+        server.readerBody = reply(false, 'unlocked', true, <String>[
+          "user doesn't exists",
+          'User Ana has no group assigned',
+          'Not allowed action lock for group blank',
+          'Current date or time is not in Schedule for group employees',
+          'User group employees is not authorized for this space',
+        ]);
+        await tester.tap(find.byTooltip('Obre').first);
+        await tester.pumpAndSettle();
+        for (final String t in <String>[
+          "L'usuari no existeix",
+          "L'usuari Ana no té cap grup assignat",
+          "L'acció lock no està permesa per al grup blank",
+          "Ara no és dins l'horari del grup employees",
+          'El grup employees no té accés a aquest espai',
+        ]) {
+          expect(find.textContaining(t), findsOneWidget, reason: t);
+        }
+        await leave(tester);
+      });
+    });
+
+    for (final String kind in <String>['500', 'caiguda', 'timeout']) {
+      testWidgets('E03-REQ-07 / INV-7: error de xarxa ($kind)', (
+        WidgetTester tester,
+      ) async {
+        final FakeServer server = FakeServer();
+        await withServer(server, () async {
+          await openHall(tester);
+          if (kind == '500') server.readerStatus = 500;
+          if (kind == 'caiguda') server.readerDown = true;
+          if (kind == 'timeout') {
+            server.readerDelay = const Duration(seconds: 20);
+          }
+          await tester.tap(find.byTooltip('Obre').first);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 16));
+          await tester.pumpAndSettle();
+          expect(find.textContaining('no s\'ha pogut enviar'), findsOneWidget);
+          expect(find.text('D3'), findsOneWidget);
+          expect(find.byTooltip('Obre'), findsNWidgets(2));
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+          await tester.pump(const Duration(seconds: 6));
+          await leave(tester);
+        });
+      });
+    }
+
+    testWidgets('E03-REQ-08: una línia de log per petició, també en error', (
+      WidgetTester tester,
+    ) async {
+      final List<String> lines = <String>[];
+      void listener(LogEvent e) => lines.add(e.message.toString());
+      Logger.addLogListener(listener);
+      addTearDown(() => Logger.removeLogListener(listener));
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await openHall(tester);
+        await tester.tap(find.byTooltip('Obre').first);
+        await tester.pumpAndSettle();
+        server.readerStatus = 500;
+        await tester.tap(find.byTooltip('Obre').first);
+        await tester.pumpAndSettle();
+        final RegExp re = RegExp(r'^(get_children|reader) .+ \d+ ms -> ');
+        final List<String> timed = lines
+            .where((String l) => re.hasMatch(l))
+            .toList();
+        expect(
+          timed.where((String l) => l.startsWith('get_children hall')),
+          isNotEmpty,
+        );
+        expect(
+          timed.where((String l) => l.startsWith('reader D3 open')),
+          hasLength(2),
+        );
+        expect(timed.any((String l) => l.endsWith('-> 200')), isTrue);
+        expect(timed.any((String l) => l.endsWith('-> 500')), isTrue);
+        await leave(tester);
+      });
+    });
   });
 }

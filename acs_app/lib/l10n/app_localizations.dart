@@ -196,6 +196,78 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'English'**
   String get languageEnglish;
+
+  /// Tooltip del botó que bloqueja una porta.
+  ///
+  /// In ca, this message translates to:
+  /// **'Bloqueja'**
+  String get tooltipLock;
+
+  /// Tooltip del botó que desbloqueja una porta.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desbloqueja'**
+  String get tooltipUnlock;
+
+  /// Tooltip del botó que obre una porta.
+  ///
+  /// In ca, this message translates to:
+  /// **'Obre'**
+  String get tooltipOpen;
+
+  /// Tooltip del botó que tanca una porta.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tanca'**
+  String get tooltipClose;
+
+  /// Resultat d'una acció autoritzada: estat i obertura posteriors.
+  ///
+  /// In ca, this message translates to:
+  /// **'{doorId}: {state}, {closed}'**
+  String actionResult(String doorId, String state, String closed);
+
+  /// Acció rebutjada pel servidor, amb els motius ja traduïts.
+  ///
+  /// In ca, this message translates to:
+  /// **'{doorId}: acció no permesa. {reasons}'**
+  String actionDenied(String doorId, String reasons);
+
+  /// Error de xarxa en enviar una acció.
+  ///
+  /// In ca, this message translates to:
+  /// **'{doorId}: no s\'ha pogut enviar l\'acció. Comprova la connexió amb el servidor.'**
+  String actionError(String doorId);
+
+  /// Motiu del servidor: user doesn't exists.
+  ///
+  /// In ca, this message translates to:
+  /// **'L\'usuari no existeix'**
+  String get reasonUserNotFound;
+
+  /// Motiu del servidor: l'usuari no té grup.
+  ///
+  /// In ca, this message translates to:
+  /// **'L\'usuari {user} no té cap grup assignat'**
+  String reasonNoGroup(String user);
+
+  /// Motiu del servidor: acció no permesa al grup.
+  ///
+  /// In ca, this message translates to:
+  /// **'L\'acció {action} no està permesa per al grup {group}'**
+  String reasonActionNotAllowed(String action, String group);
+
+  /// Motiu del servidor: fora de l'horari del grup.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ara no és dins l\'horari del grup {group}'**
+  String reasonOutsideSchedule(String group);
+
+  /// Motiu del servidor: el grup no pot estar en l'espai.
+  ///
+  /// In ca, this message translates to:
+  /// **'El grup {group} no té accés a aquest espai'**
+  String reasonSpaceNotAllowed(String group);
 }
 
 class _AppLocalizationsDelegate

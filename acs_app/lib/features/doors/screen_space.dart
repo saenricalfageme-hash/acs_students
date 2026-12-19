@@ -9,6 +9,7 @@ import '../../widgets/door_state_badge.dart';
 import '../../widgets/error_message.dart';
 import '../../widgets/language_selector.dart';
 import '../../widgets/navigate_home.dart';
+import 'door_actions.dart';
 
 class ScreenSpace extends StatefulWidget {
   final String id;
@@ -24,6 +25,12 @@ class _ScreenSpaceState extends State<ScreenSpace> {
   // Última resposta bona: si un refresc falla, es continua mostrant.
   Tree? _lastTree;
   bool _loading = false;
+  // Cada càrrega té un número: només l'última pot escriure _lastTree, perquè
+  // un refresc endarrerit no tapi l'estat posterior a una acció.
+  int _loadGeneration = 0;
+  // Porta amb una acció en curs. Viu aquí i no al Future perquè el
+  // FutureBuilder es reconstrueix a cada refresc i perdria l'indicador.
+  String? _busyDoorId;
   late final Timer _timer;
 
   @override
@@ -41,20 +48,28 @@ class _ScreenSpaceState extends State<ScreenSpace> {
 
   void _load() {
     _loading = true;
+    final int generation = ++_loadGeneration;
     futureTree = getTree(widget.id)
-        .then((Tree t) => _lastTree = t)
-        .whenComplete(() => _loading = false);
+        .then((Tree t) {
+          if (generation == _loadGeneration) _lastTree = t;
+          return t;
+        })
+        .whenComplete(() {
+          if (generation == _loadGeneration) _loading = false;
+        });
     // Un refresc pot fallar abans que el FutureBuilder s'hi subscrigui (al
     // frame següent) i l'error sortiria com a no gestionat. getTree ja el
     // registra i el FutureBuilder el rep igualment.
     futureTree.ignore();
   }
 
+  // Mentre hi ha una acció en curs no es refresca res: en acabar es torna a
+  // demanar l'espai.
   // mounted evita el setState d'una ruta que Home ja ha tret de la pila. Si
   // l'anterior petició encara no ha respost (servidor lent) no se'n llança cap
   // altra: una resposta endarrerida podria tapar dades més noves.
   void _refresh() {
-    if (mounted && !_loading) setState(_load);
+    if (mounted && !_loading && _busyDoorId == null) setState(_load);
   }
 
   // Només es refresca la pantalla que es veu.
@@ -124,6 +139,39 @@ class _ScreenSpaceState extends State<ScreenSpace> {
     );
   }
 
+  Future<void> _act(Door door, String action) async {
+    if (_busyDoorId != null) return;
+    final AppLocalizations texts = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    setState(() => _busyDoorId = door.id);
+    String message;
+    try {
+      final ReaderResult result = await sendReader(door.id, action);
+      if (result.authorized) {
+        message = texts.actionResult(
+          door.id,
+          doorStateText(texts, result.state),
+          doorClosedText(texts, result.closed),
+        );
+      } else {
+        message = texts.actionDenied(
+          door.id,
+          result.reasons
+              .map((String r) => translateReason(texts, r))
+              .join('; '),
+        );
+      }
+    } catch (_) {
+      message = texts.actionError(door.id);
+    }
+    if (!mounted) return;
+    setState(() {
+      _busyDoorId = null;
+      _load();
+    });
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Widget _buildRow(Door door) {
     final String? fromSpace = door.fromSpace;
     final String? toSpace = door.toSpace;
@@ -143,6 +191,21 @@ class _ScreenSpaceState extends State<ScreenSpace> {
               DoorClosedBadge(closed: door.closed),
             ],
           ),
+          if (_busyDoorId == door.id)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8.0),
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 3),
+              ),
+            )
+          else
+            DoorActions(
+              door: door,
+              busy: _busyDoorId != null,
+              onAction: (String action) => _act(door, action),
+            ),
         ],
       ),
     );

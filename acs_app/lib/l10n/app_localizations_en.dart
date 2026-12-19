@@ -61,4 +61,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get tooltipLock => 'Lock';
+
+  @override
+  String get tooltipUnlock => 'Unlock';
+
+  @override
+  String get tooltipOpen => 'Open';
+
+  @override
+  String get tooltipClose => 'Close';
+
+  @override
+  String actionResult(String doorId, String state, String closed) {
+    return '$doorId: $state, $closed';
+  }
+
+  @override
+  String actionDenied(String doorId, String reasons) {
+    return '$doorId: action not allowed. $reasons';
+  }
+
+  @override
+  String actionError(String doorId) {
+    return '$doorId: the action could not be sent. Check the connection to the server.';
+  }
+
+  @override
+  String get reasonUserNotFound => 'The user does not exist';
+
+  @override
+  String reasonNoGroup(String user) {
+    return 'User $user has no group assigned';
+  }
+
+  @override
+  String reasonActionNotAllowed(String action, String group) {
+    return 'Action $action is not allowed for group $group';
+  }
+
+  @override
+  String reasonOutsideSchedule(String group) {
+    return 'It is currently outside the schedule of group $group';
+  }
+
+  @override
+  String reasonSpaceNotAllowed(String group) {
+    return 'Group $group has no access to this space';
+  }
 }

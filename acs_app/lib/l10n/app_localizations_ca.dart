@@ -61,4 +61,54 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get tooltipLock => 'Bloqueja';
+
+  @override
+  String get tooltipUnlock => 'Desbloqueja';
+
+  @override
+  String get tooltipOpen => 'Obre';
+
+  @override
+  String get tooltipClose => 'Tanca';
+
+  @override
+  String actionResult(String doorId, String state, String closed) {
+    return '$doorId: $state, $closed';
+  }
+
+  @override
+  String actionDenied(String doorId, String reasons) {
+    return '$doorId: acció no permesa. $reasons';
+  }
+
+  @override
+  String actionError(String doorId) {
+    return '$doorId: no s\'ha pogut enviar l\'acció. Comprova la connexió amb el servidor.';
+  }
+
+  @override
+  String get reasonUserNotFound => 'L\'usuari no existeix';
+
+  @override
+  String reasonNoGroup(String user) {
+    return 'L\'usuari $user no té cap grup assignat';
+  }
+
+  @override
+  String reasonActionNotAllowed(String action, String group) {
+    return 'L\'acció $action no està permesa per al grup $group';
+  }
+
+  @override
+  String reasonOutsideSchedule(String group) {
+    return 'Ara no és dins l\'horari del grup $group';
+  }
+
+  @override
+  String reasonSpaceNotAllowed(String group) {
+    return 'El grup $group no té accés a aquest espai';
+  }
 }
