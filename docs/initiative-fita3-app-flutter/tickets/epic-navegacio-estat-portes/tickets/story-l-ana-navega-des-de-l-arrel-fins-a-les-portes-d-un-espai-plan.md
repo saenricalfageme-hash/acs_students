@@ -80,6 +80,7 @@ context: [docs/decisions.md, docs/tutorial_acs_md.md, CLAUDE.md]
 - `Tree` llança `FormatException` amb una classe desconeguda (en lloc de l'`assert(false)` del tutorial, que en release deixaria `root` sense inicialitzar).
 - Verificat: `flutter analyze` sense problemes, `flutter test` (3 tests), cerca d'INV-5 només a `lib/core/`, `flutter build web` compila. JSON dels tests copiat de `curl` al servidor real. A més, un test de widgets temporal (esborrat després) amb `MockClient` va comprovar: càrrega amb Home, 3 icones de partició i 2 d'espai a l'arrel, `hall` → D3/D4 amb icona de porta, fletxa enrere, Home des de `hall` sense fletxa enrere, `exterior` → missatge sense portes, Home a l'arrel torna a demanar `ROOT`, error llegible sense excepció i recuperació amb Home.
 - El test de widgets s'ha recuperat com a fitxer permanent `acs_app/test/screens_test.dart` (9 tests: inclou codi 500 i temps d'espera esgotat per a E01-REQ-13), perquè cada fila de la matriu quedi coberta per un test que es manté; `flutter test` passa els 12 tests (3 de `tree_test.dart` + 9) i no ha calgut tocar `lib/`.
+- Després de la revisió, a petició de l'usuari (2026-12-19): `navigateHome` passa a `lib/widgets/navigate_home.dart` (fa `pushNamedAndRemoveUntil('/')`, la `home` de `main.dart`, sense importar cap pantalla) i `ErrorMessage` a `lib/widgets/error_message.dart`. `screen_space.dart` ja no importa `screen_partition.dart`. `flutter analyze` sense avisos i 12/12 tests.
 
 ## Plan Change Log
 
@@ -94,7 +95,7 @@ Revisió quick (1a passada): high 0, medium 1, low 3, false 2, maybe-false 0; 1 
 - low / patch — títol `ROOT` (identificador intern) a la barra de l'arrel mentre carrega i en error; ara mostra `appTitle`. Venia de la Design Note (vegeu Plan Change Log).
 - low / patch — textos de la plantilla visibles: pestanya i nom PWA `acs_app`, descripció "A new Flutter project." a `web/index.html`, `web/manifest.json` i `pubspec.yaml`.
 - low / defer — el tooltip de la fletxa enrere surt en anglès ("Back") perquè `MaterialApp` no té `localizationsDelegates`; és part d'epic-idiomes (fora d'abast per la intenció). S'apunta a `deferred-work.md`.
-- low / rejected — `navigateHome` i `ErrorMessage` són a `screen_partition.dart` i les dues pantalles s'importen mútuament. A Dart el cicle d'imports és vàlid, §3 no preveu cap fitxer de `widgets/` per a l'error, i la nota de la història limita els fitxers nous; moure-ho és reorganització sense defecte observable.
+- low / rejected, després corregit a petició de l'usuari (vegeu Implementation Notes) — `navigateHome` i `ErrorMessage` són a `screen_partition.dart` i les dues pantalles s'importen mútuament. A Dart el cicle d'imports és vàlid, §3 no preveu cap fitxer de `widgets/` per a l'error, i la nota de la història limita els fitxers nous; moure-ho és reorganització sense defecte observable.
 - false — fitxers binaris (`web/icons/*.png`, `favicon.png`) i `pubspec.lock` absents del diff: el diff de revisió els excloïa expressament; són al disc i cap `.gitignore` no els exclou, així que entraran al commit.
 - false — `ScreenSpace` petaria si el servidor retornés una partició: només s'hi arriba amb ids que el mateix servidor ha marcat com a `space`, i `get_children` (història 1.1) sempre respon la classe real; no s'ha mostrat cap camí que hi arribi.
 

@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../l10n/texts.dart';
 import '../../model/tree.dart';
-import '../areas/screen_partition.dart';
+import '../../widgets/error_message.dart';
+import '../../widgets/navigate_home.dart';
 
 class ScreenSpace extends StatefulWidget {
   final String id;

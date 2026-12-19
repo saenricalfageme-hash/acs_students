@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../l10n/texts.dart';
 import '../../model/tree.dart';
+import '../../widgets/error_message.dart';
+import '../../widgets/navigate_home.dart';
 import '../doors/screen_space.dart';
 
 class ScreenPartition extends StatefulWidget {
@@ -102,43 +104,6 @@ class _ScreenPartitionState extends State<ScreenPartition> {
   void _navigateDownSpace(String childId) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (context) => ScreenSpace(id: childId)),
-    );
-  }
-}
-
-// Buida la pila i obre una pantalla de l'arrel nova, també si ja s'hi és: així
-// es tornen a demanar les dades i es pot sortir d'un error de connexió.
-void navigateHome(BuildContext context) {
-  Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute<void>(
-      builder: (context) => const ScreenPartition(id: 'ROOT'),
-    ),
-    (route) => false,
-  );
-}
-
-// La fan servir també les pantalles de portes.
-class ErrorMessage extends StatelessWidget {
-  const ErrorMessage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(
-              Icons.cloud_off,
-              size: 48,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            const SizedBox(height: 16),
-            const Text(connectionError, textAlign: TextAlign.center),
-          ],
-        ),
-      ),
     );
   }
 }
