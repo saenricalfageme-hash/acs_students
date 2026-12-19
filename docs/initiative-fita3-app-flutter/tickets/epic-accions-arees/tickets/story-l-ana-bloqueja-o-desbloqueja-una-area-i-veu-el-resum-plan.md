@@ -3,7 +3,7 @@ title: "L'Ana bloqueja o desbloqueja una àrea i veu el resum"
 type: feature
 ticket: story-l-ana-bloqueja-o-desbloqueja-una-area-i-veu-el-resum
 created: '2026-12-19'
-status: built
+status: done
 baseline_revision: '3a0919d958f4158709f5b0fd6a4c48d182de60f2'
 route: full
 route_source: auto
