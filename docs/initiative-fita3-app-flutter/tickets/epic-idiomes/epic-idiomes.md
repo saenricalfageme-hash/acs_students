@@ -79,5 +79,5 @@ L'Ana fa servir l'app en el seu idioma i canvia d'idioma sense trobar cap text s
 - Decision (2026-12-19, usuari): el selector mostra el codi de l'idioma actual (CA, ES, EN) i, en prémer-lo, un menú amb els tres idiomes.
 - Decision (2026-12-19, usuari): el tooltip "Back" pendent de deferred-work.md entra a la història 1 (E02-REQ-07).
 - Decision (2026-12-19, usuari): la història 1 substitueix el fitxer únic de textos d'E01 pels `.arb`.
-- Assumption: el menú del selector mostra cada idioma pel seu propi nom: "Català", "Español", "English".
-- Assumption: l'idioma triat no es desa; en reiniciar, l'app torna a l'idioma del sistema.
+- Decision (2026-12-19, confirmada per l'usuari): el menú del selector mostra cada idioma pel seu propi nom: "Català", "Español", "English".
+- Decision (2026-12-19, confirmada per l'usuari): l'idioma triat no es desa; en reiniciar, l'app torna a l'idioma del sistema.

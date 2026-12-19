@@ -70,5 +70,5 @@ Verify: amb el servidor engegat i Chrome en català, l'Ana obre l'app en català
 
 - Decision (2026-12-19, usuari): idioma de reserva anglès, selector amb el codi de l'idioma i menú, i el tooltip "Back" dins d'aquesta història, tal com consten a les Notes de l'èpica.
 - Decision (2026-12-19, usuari): els `.arb` substitueixen `acs_app/lib/l10n/texts.dart`; els noms dels fitxers són els de decisions §3 (`app_ca.arb`, `app_es.arb`, `app_en.arb`).
-- Assumption: el menú mostra cada idioma pel seu propi nom: "Català", "Español", "English".
-- Assumption: l'idioma triat no es desa; en reiniciar, l'app torna a l'idioma del sistema.
+- Decision (2026-12-19, confirmada per l'usuari): el menú mostra cada idioma pel seu propi nom: "Català", "Español", "English".
+- Decision (2026-12-19, confirmada per l'usuari): l'idioma triat no es desa; en reiniciar, l'app torna a l'idioma del sistema.
