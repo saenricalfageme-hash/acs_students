@@ -81,6 +81,12 @@ public class DirectoryAreas {
   // Busca l'àrea a cadascuna de les arrels (building i employeeArea) fent servir
   // un FindAreaByIdVisitor. Retorna null si no existeix cap àrea amb aquest id.
   public Area findAreaById(String id) {
+    // ROOT és un id especial per a l'app Flutter, que no sap quin és l'id de
+    // l'arrel. Retorna building, la primera arrel; employeeArea és només una
+    // agrupació per a permisos.
+    if ("ROOT".equals(id)) {
+      return areas.get(0);
+    }
     for (Area area : areas) {
       FindAreaByIdVisitor visitor = new FindAreaByIdVisitor(id);
       area.acceptVisitor(visitor);

@@ -1,5 +1,6 @@
 package baseNoStates;
 
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,6 +15,8 @@ import org.slf4j.LoggerFactory;
 // obtenir espais...) no són aquí, sinó en classes visitant (patró Visitor).
 // Per això l'únic mètode abstracte és acceptVisitor: les subclasses només han
 // de saber dir al visitant quin tipus d'àrea són.
+// A la Fita 3 s'hi afegeix un segon mètode abstracte, toJson(depth), perquè
+// cada subclasse sàpiga escriure's en JSON per respondre get_children.
 public abstract class Area {
   // Es manté el logger encara que ara no es faci servir, per poder afegir-hi
   // missatges de log més endavant sense tornar-lo a declarar.
@@ -30,4 +33,6 @@ public abstract class Area {
   }
 
   public abstract void acceptVisitor(Visitor visitor);
+
+  public abstract JSONObject toJson(int depth);
 }

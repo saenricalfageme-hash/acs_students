@@ -1,6 +1,8 @@
 package baseNoStates;
 
 import java.util.ArrayList;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,5 +39,20 @@ public class Space extends Area {
   @Override
   public void acceptVisitor(Visitor visitor) {
     visitor.visitSpace(this);
+  }
+
+  // Un espai no té àrees filles, així que depth no s'utilitza: sempre inclou
+  // les portes que hi donen accés.
+  @Override
+  public JSONObject toJson(int depth) {
+    JSONObject json = new JSONObject();
+    json.put("class", "space");
+    json.put("id", getId());
+    JSONArray jsonDoors = new JSONArray();
+    for (Door door : doors) {
+      jsonDoors.put(door.toJson());
+    }
+    json.put("access_doors", jsonDoors);
+    return json;
   }
 }

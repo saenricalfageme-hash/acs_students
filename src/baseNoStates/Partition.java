@@ -1,6 +1,8 @@
 package baseNoStates;
 
 import java.util.ArrayList;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,6 +14,8 @@ import org.slf4j.LoggerFactory;
 // En el patró Visitor fa el rol d'element concret: quan rep un visitant, el
 // redirigeix a visitPartition. Recórrer els fills no és responsabilitat seva,
 // sinó del visitant, que els obté amb getChildren().
+// L'excepció és toJson(depth), afegit a la Fita 3 per respondre get_children:
+// escriu ella mateixa els fills fins a la profunditat demanada.
 public class Partition extends Area {
   // Es manté el logger encara que ara no es faci servir, per poder afegir-hi
   // missatges de log més endavant sense tornar-lo a declarar.
@@ -37,5 +41,22 @@ public class Partition extends Area {
 
   public ArrayList<Area> getChildren() {
     return children;
+  }
+
+  // Amb depth = 1 s'escriu la partició i els seus fills directes; cada nivell
+  // resta 1, i quan arriba a 0 els fills que són particions no inclouen areas.
+  @Override
+  public JSONObject toJson(int depth) {
+    JSONObject json = new JSONObject();
+    json.put("class", "partition");
+    json.put("id", getId());
+    if (depth > 0) {
+      JSONArray jsonAreas = new JSONArray();
+      for (Area area : children) {
+        jsonAreas.put(area.toJson(depth - 1));
+      }
+      json.put("areas", jsonAreas);
+    }
+    return json;
   }
 }
