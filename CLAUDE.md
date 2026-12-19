@@ -1,10 +1,32 @@
-# Instruccions per a l'agent (neteja d'estil i inspeccions)
+# Instruccions per a l'agent
 
 ## Context
 Projecte Java d'una pràctica universitària (sistema de control d'accés a un edifici).
 El codi és a `src/baseNoStates/`. Fa servir Logback (SLF4J) per al logging.
 
-## Objectiu
+## Fita 3 (app client en Flutter): prioritat sobre la resta del document
+Les decisions de disseny són a `docs/decisions.md` i són obligatòries. Els requisits són a
+`docs/prd.md` i les històries a `docs/initiative-fita3-app-flutter/`.
+
+**Servidor Java (`src/baseNoStates/`).** Per a la Fita 3 es permeten, i només aquests, els
+canvis de `docs/decisions.md` §7:
+- crear la classe `RequestChildren` (implementa `Request`);
+- afegir `toJson(int depth)` a `Area`, `Partition` i `Space`;
+- fer que `findAreaById("ROOT")` retorni l'àrea arrel (`building`);
+- substituir el `TODO` de `get_children` al `WebServer` per `makeRequestChildren(tokens)`;
+- (opcional, només si ho diu una història) un camp de resum de l'estat de les portes al JSON
+  de `get_children`, calculat amb el `GetDoorsGivingAccessVisitor` existent.
+
+Aquests canvis **afegeixen** codi: no modifiquen la lògica, els patrons ni les signatures
+existents. La resta de limitacions d'aquest document continuen vigents, i el codi Java nou
+també ha de complir l'estil de més avall (Google Checks, sense Javadoc, comentaris en català,
+logging amb SLF4J).
+
+**App Flutter (`acs_app/`).** Segueix `docs/decisions.md`: estructura de carpetes de §3,
+`setState` + `FutureBuilder` (sense gestors d'estat), URLs, HTTP i credencial només a `core/`,
+paquet `logger` en lloc de `print`, comentaris en català i només quan aporten informació.
+
+## Objectiu de la neteja d'estil (Fita 2)
 Que el codi passi el Checkstyle amb la configuració **Google Checks** i que l'**Inspect Code**
 d'IntelliJ (categoria Java) no doni avisos, **sense canviar el comportament del programa**.
 Els informes amb els avisos a corregir són a la carpeta `informes/`.
