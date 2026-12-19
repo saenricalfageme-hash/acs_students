@@ -1,0 +1,75 @@
+{
+  "@@locale": "ca",
+  "appTitle": "ACS",
+  "@appTitle": {
+    "description": "Títol de l'app. És un nom propi i no es tradueix."
+  },
+  "homeTooltip": "Torna a l'inici",
+  "@homeTooltip": {
+    "description": "Tooltip del botó Home de la barra superior."
+  },
+  "noDoors": "Aquest espai no té portes.",
+  "@noDoors": {
+    "description": "Missatge d'un espai que no té cap porta."
+  },
+  "connectionError": "No s'ha pogut connectar amb el servidor. Comprova que està engegat: l'app ho torna a provar sola cada pocs segons, o prem el botó d'inici.",
+  "@connectionError": {
+    "description": "Missatge quan el servidor no respon o respon amb error."
+  },
+  "stateLocked": "Bloquejada",
+  "@stateLocked": {
+    "description": "Estat locked d'una porta."
+  },
+  "stateUnlocked": "Desbloquejada",
+  "@stateUnlocked": {
+    "description": "Estat unlocked d'una porta."
+  },
+  "stateUnlockedShortly": "Desbloquejada uns segons",
+  "@stateUnlockedShortly": {
+    "description": "Estat unlocked_shortly d'una porta."
+  },
+  "statePropped": "Oberta massa estona",
+  "@statePropped": {
+    "description": "Estat propped d'una porta: oberta més temps del permès."
+  },
+  "stateUnknown": "Estat desconegut",
+  "@stateUnknown": {
+    "description": "Estat d'una porta que l'app no coneix."
+  },
+  "doorOpen": "Oberta",
+  "@doorOpen": {
+    "description": "Porta oberta (closed = false)."
+  },
+  "doorClosed": "Tancada",
+  "@doorClosed": {
+    "description": "Porta tancada (closed = true)."
+  },
+  "doorRoute": "{fromSpace} → {toSpace}",
+  "@doorRoute": {
+    "description": "Espais que uneix una porta, amb els ids del servidor.",
+    "placeholders": {
+      "fromSpace": {
+        "type": "String"
+      },
+      "toSpace": {
+        "type": "String"
+      }
+    }
+  },
+  "languageTooltip": "Idioma",
+  "@languageTooltip": {
+    "description": "Tooltip del selector d'idioma."
+  },
+  "languageCatalan": "Català",
+  "@languageCatalan": {
+    "description": "Nom del català en català, igual a tots els idiomes."
+  },
+  "languageSpanish": "Español",
+  "@languageSpanish": {
+    "description": "Nom del castellà en castellà, igual a tots els idiomes."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Nom de l'anglès en anglès, igual a tots els idiomes."
+  }
+}

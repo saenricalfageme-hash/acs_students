@@ -62,13 +62,28 @@ Future<void> withServer(FakeServer server, Future<void> Function() body) async {
   await http.runWithClient(body, () => server.client);
 }
 
+// flutter_test arrenca en en_US: les proves fixen l'idioma del sistema (per
+// defecte el català, com abans de la història 2.1) i l'eliminen en acabar.
+void setSystemLocale(WidgetTester tester, Locale locale) {
+  tester.platformDispatcher.localesTestValue = <Locale>[locale];
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+}
+
+Future<void> pumpApp(
+  WidgetTester tester, {
+  Locale systemLocale = const Locale('ca'),
+}) async {
+  setSystemLocale(tester, systemLocale);
+  await tester.pumpWidget(const MyApp());
+}
+
 void main() {
   testWidgets('INV-6: mentre es carrega es veu l\'indicador i el botó Home', (
     WidgetTester tester,
   ) async {
     final FakeServer server = FakeServer();
     await withServer(server, () async {
-      await tester.pumpWidget(const MyApp());
+      await pumpApp(tester);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.byIcon(Icons.home), findsOneWidget);
       await tester.pumpAndSettle();
@@ -80,7 +95,7 @@ void main() {
       'diferents', (WidgetTester tester) async {
     final FakeServer server = FakeServer();
     await withServer(server, () async {
-      await tester.pumpWidget(const MyApp());
+      await pumpApp(tester);
       await tester.pumpAndSettle();
       expect(server.requested, <String>['ROOT']);
       expect(find.text('building'), findsOneWidget);
@@ -95,7 +110,7 @@ void main() {
   ) async {
     final FakeServer server = FakeServer();
     await withServer(server, () async {
-      await tester.pumpWidget(const MyApp());
+      await pumpApp(tester);
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('ground_floor'));
@@ -125,7 +140,7 @@ void main() {
   ) async {
     final FakeServer server = FakeServer();
     await withServer(server, () async {
-      await tester.pumpWidget(const MyApp());
+      await pumpApp(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.text('exterior'));
       await tester.pumpAndSettle();
@@ -139,7 +154,7 @@ void main() {
   ) async {
     final FakeServer server = FakeServer();
     await withServer(server, () async {
-      await tester.pumpWidget(const MyApp());
+      await pumpApp(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.home));
       await tester.pumpAndSettle();
@@ -152,7 +167,7 @@ void main() {
       'amb Home, i Home permet recuperar-se', (WidgetTester tester) async {
     final FakeServer server = FakeServer()..serverDown = true;
     await withServer(server, () async {
-      await tester.pumpWidget(const MyApp());
+      await pumpApp(tester);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.byIcon(Icons.cloud_off), findsOneWidget);
@@ -175,7 +190,7 @@ void main() {
       'missatge i Home', (WidgetTester tester) async {
     final FakeServer server = FakeServer();
     await withServer(server, () async {
-      await tester.pumpWidget(const MyApp());
+      await pumpApp(tester);
       await tester.pumpAndSettle();
       server.serverDown = true;
       await tester.tap(find.text('exterior'));
@@ -191,7 +206,7 @@ void main() {
       'Home', (WidgetTester tester) async {
     final FakeServer server = FakeServer()..statusCode = 500;
     await withServer(server, () async {
-      await tester.pumpWidget(const MyApp());
+      await pumpApp(tester);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.byIcon(Icons.cloud_off), findsOneWidget);
@@ -207,7 +222,7 @@ void main() {
       "d'espera es veu el missatge amb Home", (WidgetTester tester) async {
     final FakeServer server = FakeServer()..neverAnswers = true;
     await withServer(server, () async {
-      await tester.pumpWidget(const MyApp());
+      await pumpApp(tester);
       // Abans del temps d'espera encara s'ha de veure la càrrega.
       await tester.pump(const Duration(seconds: 10));
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -247,7 +262,7 @@ void main() {
         '{"access_doors":[${doors.join(',')}],"id":"hall","class":"space"}';
 
     Future<void> openHall(WidgetTester tester) async {
-      await tester.pumpWidget(const MyApp());
+      await pumpApp(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.text('ground_floor'));
       await tester.pumpAndSettle();
@@ -491,7 +506,7 @@ void main() {
       final FakeServer server = FakeServer()
         ..delay = const Duration(seconds: 7);
       await withServer(server, () async {
-        await tester.pumpWidget(const MyApp());
+        await pumpApp(tester);
         await tester.pump(const Duration(seconds: 6));
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
         expect(count(server, 'ROOT'), 1);
@@ -503,5 +518,220 @@ void main() {
         await tester.pump(const Duration(seconds: 10));
       });
     });
+  });
+
+  group('Història 2.1: idiomes', () {
+    Future<void> openHall(WidgetTester tester) async {
+      await tester.tap(find.text('ground_floor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('hall'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> chooseLanguage(
+      WidgetTester tester,
+      String current,
+      String name,
+    ) async {
+      await tester.tap(find.text(current));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('E02-REQ-02: amb el sistema en castellà l\'app surt en '
+        'castellà', (WidgetTester tester) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester, systemLocale: const Locale('es'));
+        await tester.pumpAndSettle();
+        expect(find.text('ES'), findsOneWidget);
+        expect(find.byTooltip('Volver al inicio'), findsOneWidget);
+        await openHall(tester);
+        expect(find.text('ES'), findsOneWidget);
+        expect(find.text('Desbloqueada'), findsNWidgets(2));
+        expect(find.text('Cerrada'), findsNWidgets(2));
+      });
+    });
+
+    testWidgets('E02-REQ-02: un idioma amb país (ca_ES) surt en català', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester, systemLocale: const Locale('ca', 'ES'));
+        await tester.pumpAndSettle();
+        expect(find.text('CA'), findsOneWidget);
+        expect(find.byTooltip("Torna a l'inici"), findsOneWidget);
+      });
+    });
+
+    testWidgets('E02-REQ-03: amb un idioma no suportat l\'app surt en anglès', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester, systemLocale: const Locale('fr'));
+        await tester.pumpAndSettle();
+        expect(find.text('EN'), findsOneWidget);
+        expect(find.byTooltip('Back to start'), findsOneWidget);
+        await openHall(tester);
+        expect(find.text('Unlocked'), findsNWidgets(2));
+      });
+    });
+
+    testWidgets('E02-REQ-05: el menú mostra els tres idiomes i canviar-lo '
+        'manté la pantalla i la pila', (WidgetTester tester) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        await openHall(tester);
+        expect(find.text('Desbloquejada'), findsNWidgets(2));
+
+        await tester.tap(find.text('CA'));
+        await tester.pumpAndSettle();
+        expect(find.text('Català'), findsOneWidget);
+        expect(find.text('Español'), findsOneWidget);
+        expect(find.text('English'), findsOneWidget);
+        await tester.tap(find.text('English'));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('EN'), findsOneWidget);
+        expect(find.text('hall'), findsOneWidget);
+        expect(find.text('Unlocked'), findsNWidgets(2));
+        expect(find.text('Closed'), findsNWidgets(2));
+        expect(find.text('Desbloquejada'), findsNothing);
+        // No s'ha reiniciat: l'arrel i la planta no s'han tornat a demanar.
+        expect(server.requested.where((String q) => q == 'ROOT').length, 1);
+        expect(
+          server.requested.where((String q) => q == 'ground_floor').length,
+          1,
+        );
+
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        expect(find.text('room1'), findsOneWidget);
+        expect(find.text('EN'), findsOneWidget);
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        expect(find.text('building'), findsOneWidget);
+        expect(find.byType(BackButton), findsNothing);
+      });
+    });
+
+    testWidgets("E02-REQ-06: l'idioma triat es manté en navegar i amb Home", (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        await chooseLanguage(tester, 'CA', 'Español');
+        expect(find.text('ES'), findsOneWidget);
+
+        await tester.tap(find.text('ground_floor'));
+        await tester.pumpAndSettle();
+        expect(find.text('ES'), findsOneWidget);
+        expect(find.byTooltip('Volver al inicio'), findsOneWidget);
+
+        await tester.tap(find.byIcon(Icons.home));
+        await tester.pumpAndSettle();
+        expect(find.text('building'), findsOneWidget);
+        expect(find.text('ES'), findsOneWidget);
+        expect(find.byTooltip('Volver al inicio'), findsOneWidget);
+      });
+    });
+
+    testWidgets('E02-REQ-04: el selector surt durant la càrrega i amb el '
+        'missatge d\'error, que segueix l\'idioma', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer()
+        ..serverDown = true
+        ..delay = const Duration(seconds: 1);
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pump();
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(find.text('CA'), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text('CA'), findsOneWidget);
+        expect(
+          find.textContaining("No s'ha pogut connectar amb el servidor"),
+          findsOneWidget,
+        );
+
+        await chooseLanguage(tester, 'CA', 'English');
+        expect(find.text('EN'), findsOneWidget);
+        expect(
+          find.textContaining('Could not connect to the server'),
+          findsOneWidget,
+        );
+        // Es treu la pantalla i es deixa respondre qualsevol petició pendent.
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 2));
+      });
+    });
+
+    testWidgets('E02-REQ-04: el selector també surt a la pantalla de portes', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('exterior'));
+        await tester.pumpAndSettle();
+        expect(find.text('CA'), findsOneWidget);
+        await chooseLanguage(tester, 'CA', 'Español');
+        expect(find.text('Este espacio no tiene puertas.'), findsOneWidget);
+      });
+    });
+
+    for (final (Locale, String) row in <(Locale, String)>[
+      (const Locale('ca'), 'Enrere'),
+      (const Locale('es'), 'Atrás'),
+      (const Locale('en'), 'Back'),
+    ]) {
+      testWidgets('E02-REQ-07: el tooltip de la fletxa enrere en '
+          '${row.$1.languageCode}', (WidgetTester tester) async {
+        final FakeServer server = FakeServer();
+        await withServer(server, () async {
+          await pumpApp(tester, systemLocale: row.$1);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('exterior'));
+          await tester.pumpAndSettle();
+          expect(find.byTooltip(row.$2), findsOneWidget);
+        });
+      });
+    }
+
+    for (final (Locale, String, String) row in <(Locale, String, String)>[
+      (const Locale('ca'), 'Oberta massa estona', 'Oberta'),
+      (const Locale('es'), 'Abierta demasiado rato', 'Abierta'),
+      (const Locale('en'), 'Open for too long', 'Open'),
+    ]) {
+      testWidgets('E02-REQ-08: una porta propped i oberta en '
+          '${row.$1.languageCode}', (WidgetTester tester) async {
+        final FakeServer server = FakeServer();
+        server.bodies['hall'] =
+            '{"access_doors":[{"fromSpace":"exterior","closed":false,'
+            '"toSpace":"hall","id":"D3","state":"propped"}],'
+            '"id":"hall","class":"space"}';
+        await withServer(server, () async {
+          await pumpApp(tester, systemLocale: row.$1);
+          await tester.pumpAndSettle();
+          await openHall(tester);
+          expect(find.text(row.$2), findsOneWidget);
+          expect(find.text(row.$3), findsOneWidget);
+          expect(find.textContaining('propped'), findsNothing);
+        });
+      });
+    }
   });
 }

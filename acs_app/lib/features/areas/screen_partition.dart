@@ -3,9 +3,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
-import '../../l10n/texts.dart';
+import '../../l10n/app_localizations.dart';
 import '../../model/tree.dart';
 import '../../widgets/error_message.dart';
+import '../../widgets/language_selector.dart';
 import '../../widgets/navigate_home.dart';
 import '../doors/screen_space.dart';
 
@@ -105,7 +106,8 @@ class _ScreenPartitionState extends State<ScreenPartition> {
 
   // ROOT és un id intern: fins que el servidor no diu el nom de l'arrel es
   // mostra el títol de l'app.
-  String get _loadingTitle => widget.id == 'ROOT' ? appTitle : widget.id;
+  String get _loadingTitle =>
+      widget.id == 'ROOT' ? AppLocalizations.of(context).appTitle : widget.id;
 
   AppBar _buildAppBar(String title) {
     return AppBar(
@@ -113,9 +115,10 @@ class _ScreenPartitionState extends State<ScreenPartition> {
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       title: Text(title),
       actions: <Widget>[
+        const LanguageSelector(),
         IconButton(
           icon: const Icon(Icons.home),
-          tooltip: homeTooltip,
+          tooltip: AppLocalizations.of(context).homeTooltip,
           onPressed: () => navigateHome(context),
         ),
       ],

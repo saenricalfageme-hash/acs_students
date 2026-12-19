@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../l10n/texts.dart';
+import '../l10n/app_localizations.dart';
 
 // Únic lloc on es tradueix l'estat d'una porta a icona, color i text, perquè
 // totes les pantalles el mostrin igual (decisions §6). El color només va a la
@@ -12,21 +12,22 @@ class DoorStateBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations texts = AppLocalizations.of(context);
     switch (state) {
       case 'locked':
-        return const _Badge(Icons.lock, Colors.red, stateLocked);
+        return _Badge(Icons.lock, Colors.red, texts.stateLocked);
       case 'unlocked':
-        return const _Badge(Icons.lock_open, Colors.green, stateUnlocked);
+        return _Badge(Icons.lock_open, Colors.green, texts.stateUnlocked);
       case 'unlocked_shortly':
-        return const _Badge(
+        return _Badge(
           Icons.lock_clock,
           Colors.orange,
-          stateUnlockedShortly,
+          texts.stateUnlockedShortly,
         );
       case 'propped':
-        return const _Badge(Icons.warning_amber, Colors.amber, statePropped);
+        return _Badge(Icons.warning_amber, Colors.amber, texts.statePropped);
       default:
-        return const _Badge(Icons.help_outline, Colors.grey, stateUnknown);
+        return _Badge(Icons.help_outline, Colors.grey, texts.stateUnknown);
     }
   }
 }
@@ -38,10 +39,11 @@ class DoorClosedBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations texts = AppLocalizations.of(context);
     // No hi ha cap icona de porta oberta: meeting_room és una porta entreoberta.
     return closed
-        ? const _Badge(Icons.door_front_door_outlined, null, doorClosed)
-        : const _Badge(Icons.meeting_room_outlined, null, doorOpen);
+        ? _Badge(Icons.door_front_door_outlined, null, texts.doorClosed)
+        : _Badge(Icons.meeting_room_outlined, null, texts.doorOpen);
   }
 }
 

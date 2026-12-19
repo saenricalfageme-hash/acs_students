@@ -1,0 +1,9 @@
+arb-dir: lib/l10n
+template-arb-file: app_ca.arb
+output-localization-file: app_localizations.dart
+nullable-getter: false
+# El codi generat fa servir els delegats de package:flutter/material, que el
+# mateix Flutter marca com a obsolets des de la 3.47. main.dart no els fa servir
+# perquè l'app fa servir els de material_ui, que són els que llegeixen els seus
+# widgets.
+header: "// ignore_for_file: deprecated_member_use"

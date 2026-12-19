@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
-import '../../l10n/texts.dart';
+import '../../l10n/app_localizations.dart';
 import '../../model/tree.dart';
 import '../../widgets/door_state_badge.dart';
 import '../../widgets/error_message.dart';
+import '../../widgets/language_selector.dart';
 import '../../widgets/navigate_home.dart';
 
 class ScreenSpace extends StatefulWidget {
@@ -78,7 +79,9 @@ class _ScreenSpaceState extends State<ScreenSpace> {
                 if (snapshot.hasError) const ErrorBanner(),
                 Expanded(
                   child: root.children.isEmpty
-                      ? const Center(child: Text(noDoors))
+                      ? Center(
+                          child: Text(AppLocalizations.of(context).noDoors),
+                        )
                       : ListView.separated(
                           padding: const EdgeInsets.all(16.0),
                           itemCount: root.children.length,
@@ -111,9 +114,10 @@ class _ScreenSpaceState extends State<ScreenSpace> {
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       title: Text(title),
       actions: <Widget>[
+        const LanguageSelector(),
         IconButton(
           icon: const Icon(Icons.home),
-          tooltip: homeTooltip,
+          tooltip: AppLocalizations.of(context).homeTooltip,
           onPressed: () => navigateHome(context),
         ),
       ],
@@ -130,7 +134,7 @@ class _ScreenSpaceState extends State<ScreenSpace> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           if (fromSpace != null && toSpace != null)
-            Text(doorRoute(fromSpace, toSpace)),
+            Text(AppLocalizations.of(context).doorRoute(fromSpace, toSpace)),
           Wrap(
             spacing: 16.0,
             runSpacing: 4.0,

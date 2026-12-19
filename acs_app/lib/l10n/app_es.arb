@@ -1,0 +1,19 @@
+{
+  "@@locale": "es",
+  "appTitle": "ACS",
+  "homeTooltip": "Volver al inicio",
+  "noDoors": "Este espacio no tiene puertas.",
+  "connectionError": "No se ha podido conectar con el servidor. Comprueba que está en marcha: la app lo vuelve a intentar sola cada pocos segundos, o pulsa el botón de inicio.",
+  "stateLocked": "Bloqueada",
+  "stateUnlocked": "Desbloqueada",
+  "stateUnlockedShortly": "Desbloqueada unos segundos",
+  "statePropped": "Abierta demasiado rato",
+  "stateUnknown": "Estado desconocido",
+  "doorOpen": "Abierta",
+  "doorClosed": "Cerrada",
+  "doorRoute": "{fromSpace} → {toSpace}",
+  "languageTooltip": "Idioma",
+  "languageCatalan": "Català",
+  "languageSpanish": "Español",
+  "languageEnglish": "English"
+}

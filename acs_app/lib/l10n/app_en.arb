@@ -1,0 +1,19 @@
+{
+  "@@locale": "en",
+  "appTitle": "ACS",
+  "homeTooltip": "Back to start",
+  "noDoors": "This space has no doors.",
+  "connectionError": "Could not connect to the server. Check that it is running: the app retries on its own every few seconds, or press the home button.",
+  "stateLocked": "Locked",
+  "stateUnlocked": "Unlocked",
+  "stateUnlockedShortly": "Unlocked for a few seconds",
+  "statePropped": "Open for too long",
+  "stateUnknown": "Unknown state",
+  "doorOpen": "Open",
+  "doorClosed": "Closed",
+  "doorRoute": "{fromSpace} → {toSpace}",
+  "languageTooltip": "Language",
+  "languageCatalan": "Català",
+  "languageSpanish": "Español",
+  "languageEnglish": "English"
+}

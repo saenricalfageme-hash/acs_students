@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../l10n/texts.dart';
+import '../l10n/app_localizations.dart';
 
 class ErrorMessage extends StatelessWidget {
   const ErrorMessage({super.key});
@@ -19,7 +19,10 @@ class ErrorMessage extends StatelessWidget {
               color: Theme.of(context).colorScheme.error,
             ),
             const SizedBox(height: 16),
-            const Text(connectionError, textAlign: TextAlign.center),
+            Text(
+              AppLocalizations.of(context).connectionError,
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
       ),
@@ -45,7 +48,7 @@ class ErrorBanner extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              connectionError,
+              AppLocalizations.of(context).connectionError,
               style: TextStyle(color: colors.onErrorContainer),
             ),
           ),
