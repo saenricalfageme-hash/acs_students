@@ -47,6 +47,7 @@ Resultat (INV-1):
 
 - **E04-REQ-06 (OKR-1) — Resum:** WHEN el servidor respon, l'app shall mostrar «X de N», amb N les portes de `requestsDoors` i X les que tornen l'estat demanat.
 - **E04-REQ-06 — Estat demanat:** l'app shall comptar una porta com a feta quan el seu `state` és `locked` per a `lock` o `unlocked` per a `unlock`.
+- **E04-REQ-06 — Per l'estat, no per `authorized`:** l'app shall comptar una porta com a feta només pel `state` de la resposta, encara que `authorized` sigui `true`.
 - **E04-REQ-07 — Tot fet:** IF X és igual a N, THEN l'app shall mostrar el resum en un missatge temporal.
 - **E04-REQ-08 (OKR-1) — A mitges:** IF X és menor que N, THEN l'app shall mostrar un diàleg amb el resum i la llista de les portes que han fallat.
 - **E04-REQ-08 — Cap feta:** IF X és 0 i N és més gran que 0, THEN l'app shall mostrar el mateix diàleg amb totes les portes a la llista.
@@ -54,7 +55,8 @@ Resultat (INV-1):
 - **E04-REQ-09 (OKR-2) — Motiu conegut:** WHEN una porta fallada té un motiu dels cinc coneguts del servidor, l'app shall mostrar-lo en l'idioma triat.
 - **E04-REQ-09 — Motiu desconegut:** IF un motiu no és cap dels cinc coneguts, THEN l'app shall mostrar-lo tal com arriba del servidor.
 - **E04-REQ-09 — Diversos motius:** WHEN una porta fallada té diversos `reasons`, l'app shall mostrar-los tots a la seva línia.
-- **E04-REQ-09 — Sense motiu:** IF una porta fallada té `reasons` buit, THEN l'app shall mostrar l'estat i l'obertura que el servidor n'ha tornat.
+- **E04-REQ-09 — Bloqueig d'una porta oberta:** IF una porta oberta no queda bloquejada i no té `reasons`, THEN l'app shall mostrar el text traduït «No s'ha pogut bloquejar: la porta és oberta».
+- **E04-REQ-09 — Sense motiu, altres casos:** IF una porta fallada té `reasons` buit i no és el cas anterior, THEN l'app shall mostrar l'estat i l'obertura que el servidor n'ha tornat.
 - **E04-REQ-10 — Àrea sense portes:** IF `requestsDoors` és buit, THEN l'app shall mostrar un missatge temporal que l'àrea no té portes.
 - **E04-REQ-11 (INV-7) — Error de xarxa:** IF el servidor no respon, triga més de 15 s o no respon 200, THEN l'app shall mostrar un missatge d'error llegible.
 - **E04-REQ-11 — Després d'error:** IF una acció d'àrea falla per error de xarxa, THEN l'app shall mantenir l'últim estat conegut i reactivar els botons.
@@ -88,7 +90,9 @@ Mesura (decisions §5):
 | E04-REQ-05 | Passen 6 s amb l'acció en curs | Cap `get_children` periòdic nou; l'indicador continua | Test de widgets amb temps simulat |
 | E04-REQ-06 | Tres portes tornen `locked` | Missatge «3 de 3 bloquejades» | Test de widgets amb `MockClient` |
 | E04-REQ-06 | Porta `authorized: true` amb `state` `unlocked` i `closed: false` | No compta com a bloquejada | Test unitari |
-| E04-REQ-08 | Cinc portes, una `unlocked` oberta sense `reasons` | Diàleg «4 de 5 bloquejades» i la porta amb «Desbloquejada, Oberta» | Test de widgets amb `MockClient` |
+| E04-REQ-08 | Cinc portes, una `unlocked` oberta sense `reasons` | Diàleg «4 de 5 bloquejades» i la porta amb «No s'ha pogut bloquejar: la porta és oberta» | Test de widgets amb `MockClient` |
+| E04-REQ-09 | Porta fallada sense `reasons` i `closed: true`, o amb `unlock` | L'estat i l'obertura que torna el servidor, no el text de porta oberta | Test de widgets |
+| E04-REQ-09 | El text de porta oberta, en ca, es i en | «No s'ha pogut bloquejar: la porta és oberta», «No se ha podido bloquear: la puerta está abierta», «Could not lock: the door is open» | Test de widgets |
 | E04-REQ-08 | Cap porta `locked` | Diàleg «0 de 5 bloquejades» amb cinc portes | Test de widgets amb `MockClient` |
 | E04-REQ-09 | Porta amb els cinc motius coneguts, en ca, es i en | Cada motiu en l'idioma triat | Test de widgets |
 | E04-REQ-09 | Motiu `Door jammed` | Es mostra `Door jammed` | Test de widgets |
@@ -98,7 +102,7 @@ Mesura (decisions §5):
 | E04-REQ-13 | `area` amb 200 i una amb error | Una línia de log per petició amb tipus, àrea, ms i codi | Test unitari amb `logger` capturat |
 | INV-5 | Cerca d'URL, `http.` i `11343` a `lib/` | Només a `lib/core/` | `grep` |
 
-Verify: amb el servidor engegat, `D3` oberta des del simulador i l'Ana bloqueja `ground_floor`: veu el diàleg «N−1 de N bloquejades» i `D3` amb l'estat «Desbloquejada, Oberta»; en tancar-lo, les altres portes surten bloquejades.
+Verify: amb el servidor engegat, `D3` oberta des del simulador i l'Ana bloqueja `ground_floor`: veu el diàleg «N−1 de N bloquejades» i `D3` amb «No s'ha pogut bloquejar: la porta és oberta»; en tancar-lo, les altres portes surten bloquejades.
 
 ## References
 
@@ -111,7 +115,8 @@ Verify: amb el servidor engegat, `D3` oberta des del simulador i l'Ana bloqueja 
 
 ## Notes
 
-- Assumption: el servidor respon `authorized: true` encara que no pugui executar l'acció (una porta oberta no es bloqueja i `reasons` queda buit). Per això es compta pel `state` de la resposta i no per `authorized` (E04-REQ-06). Pendent de confirmar per l'usuari.
+- Decision (2026-12-19, usuari): el servidor respon `authorized: true` encara que no pugui executar l'acció (una porta oberta no es bloqueja i `reasons` queda buit). Es compta pel `state` de la resposta i no per `authorized` (E04-REQ-06).
+- Decision (2026-12-19, usuari): una porta no bloquejada, oberta i sense motiu mostra el text traduït «No s'ha pogut bloquejar: la porta és oberta» (E04-REQ-09), tal com suggereix l'enunciat.
 - Decision (2026-12-19, usuari): botons a cada fila d'àrea i a la barra, SnackBar si tot va bé i diàleg si falla alguna porta; criteris de botons, espera i errors com a la 3.1.
 - Decision (2026-12-19): sense estat d'àrea al client, els dos botons sempre són actius; el servidor decideix (INV-1, INV-2).
 - Decision (2026-12-19): la història depèn de la 3.1 (patró d'acció, espera i `ReaderResult`) i de la 1.4 (les files de `ScreenPartition` ja separades en seccions, per no tocar-les dues vegades).

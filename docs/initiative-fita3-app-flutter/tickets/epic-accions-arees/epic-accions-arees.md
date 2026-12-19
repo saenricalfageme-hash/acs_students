@@ -60,11 +60,13 @@ Petició i espera (INV-6, INV-8):
 Resultat (INV-1):
 
 - **E04-REQ-06 (OKR-1) — Resum:** WHEN el servidor respon, l'app shall mostrar «X de N», amb N les portes de `requestsDoors` i X les que tornen l'estat demanat (`locked` o `unlocked`).
+- **E04-REQ-06 — Per l'estat, no per `authorized`:** l'app shall comptar una porta com a feta només pel `state` de la resposta, encara que `authorized` sigui `true`.
 - **E04-REQ-07 — Tot fet:** IF X és igual a N, THEN l'app shall mostrar el resum en un missatge temporal.
 - **E04-REQ-08 (OKR-1) — A mitges:** IF X és menor que N, THEN l'app shall mostrar un diàleg amb el resum i la llista de les portes que han fallat.
 - **E04-REQ-08 — Diàleg tancable:** WHEN l'Ana prem el botó del diàleg, l'app shall tancar-lo.
 - **E04-REQ-09 (OKR-2) — Motiu del servidor:** WHEN una porta fallada té `reasons`, l'app shall mostrar-ne cada motiu, traduït si és un dels cinc coneguts i tal com arriba si no.
-- **E04-REQ-09 — Sense motiu:** IF una porta fallada té `reasons` buit, THEN l'app shall mostrar l'estat i l'obertura que el servidor n'ha tornat.
+- **E04-REQ-09 — Bloqueig d'una porta oberta:** IF una porta oberta no queda bloquejada i no té `reasons`, THEN l'app shall mostrar el text traduït «No s'ha pogut bloquejar: la porta és oberta».
+- **E04-REQ-09 — Sense motiu, altres casos:** IF una porta fallada té `reasons` buit i no és el cas anterior, THEN l'app shall mostrar l'estat i l'obertura que el servidor n'ha tornat.
 - **E04-REQ-10 — Àrea sense portes:** IF `requestsDoors` és buit, THEN l'app shall mostrar un missatge temporal que l'àrea no té portes.
 - **E04-REQ-11 (INV-7) — Error de xarxa:** IF el servidor no respon, triga més de 15 s o no respon 200, THEN l'app shall mostrar un missatge d'error, mantenir l'últim estat i reactivar els botons.
 - **E04-REQ-12 — Estat nou:** WHEN el servidor respon a una acció d'àrea, l'app shall tornar a demanar `get_children` de l'àrea de la pantalla.
@@ -113,6 +115,7 @@ Indicador a la pantalla d'espai (extra, nota A; sense canvis al servidor, INV-9)
 - Decision (2026-12-19, usuari): resultat tot fet en SnackBar; a mitges, diàleg amb el resum i la llista de portes fallides amb el motiu.
 - Decision (2026-12-19, usuari): l'indicador a la pantalla d'espai mostra sempre un resum; diu «totes» quan X és igual a N. Només per a espais: l'indicador de particions i el camp nou al servidor queden aparcats (INV-9 no es fa servir).
 - Decision (2026-12-19): sense estat d'àrea al client, els dos botons d'àrea sempre són actius; decideix el servidor (INV-1, INV-2).
-- Assumption: el servidor respon `authorized: true` encara que no pugui executar l'acció (bloquejar una porta oberta no la bloqueja i `reasons` queda buit). Per això una porta compta com a feta quan el seu `state` torna l'estat demanat, no per `authorized`. Si falla sense motiu, es mostra l'estat i l'obertura que el servidor torna (E04-REQ-09). Pendent que l'usuari ho confirmi.
+- Decision (2026-12-19, usuari): el servidor respon `authorized: true` encara que no pugui executar l'acció (bloquejar una porta oberta no la bloqueja i `reasons` queda buit). Una porta compta com a feta pel `state` que torna el servidor, no per `authorized` (E04-REQ-06).
+- Decision (2026-12-19, usuari): si una porta no ha quedat bloquejada, és oberta i no té motiu, el diàleg diu «No s'ha pogut bloquejar: la porta és oberta», traduït (E04-REQ-09). És el punt 3 dels suggeriments de l'enunciat. Qualsevol altre cas sense motiu mostra l'estat i l'obertura del servidor.
 - Parked: ampliar `docs/mesures.md` amb el temps de la petició `area` (OKR-3 Excel·lent); el log de E04-REQ-13 ja en deixa les dades.
 - Parked: dreceres a portes i àrees recents i a portes obertes massa estona; vegeu les notes de la iniciativa.
