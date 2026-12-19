@@ -38,5 +38,8 @@
   "areaCouldNotLockOpen": "No se ha podido bloquear: la puerta está abierta",
   "areaDialogClose": "Aceptar",
   "areaNoDoors": "{areaId}: esta área no tiene puertas.",
-  "areaActionError": "{areaId}: no se ha podido enviar la acción. Comprueba la conexión con el servidor."
+  "areaActionError": "{areaId}: no se ha podido enviar la acción. Comprueba la conexión con el servidor.",
+  "spaceLockSummary": "{locked} de {total} bloqueadas",
+  "spaceAllLocked": "Todas las puertas bloqueadas",
+  "spaceAllUnlocked": "Todas las puertas desbloqueadas"
 }

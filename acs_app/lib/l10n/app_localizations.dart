@@ -334,6 +334,24 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'{areaId}: no s\'ha pogut enviar l\'acció. Comprova la connexió amb el servidor.'**
   String areaActionError(String areaId);
+
+  /// Resum a sobre de les portes d'un espai: quantes són bloquejades.
+  ///
+  /// In ca, this message translates to:
+  /// **'{locked} de {total} bloquejades'**
+  String spaceLockSummary(int locked, int total);
+
+  /// Resum quan totes les portes de l'espai són locked.
+  ///
+  /// In ca, this message translates to:
+  /// **'Totes les portes bloquejades'**
+  String get spaceAllLocked;
+
+  /// Resum quan totes les portes de l'espai són unlocked.
+  ///
+  /// In ca, this message translates to:
+  /// **'Totes les portes desbloquejades'**
+  String get spaceAllUnlocked;
 }
 
 class _AppLocalizationsDelegate

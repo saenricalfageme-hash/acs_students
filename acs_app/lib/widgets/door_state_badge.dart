@@ -13,18 +13,37 @@ class DoorStateBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String label = doorStateText(AppLocalizations.of(context), state);
-    switch (state) {
-      case 'locked':
-        return _Badge(Icons.lock, Colors.red, label);
-      case 'unlocked':
-        return _Badge(Icons.lock_open, Colors.green, label);
-      case 'unlocked_shortly':
-        return _Badge(Icons.lock_clock, Colors.orange, label);
-      case 'propped':
-        return _Badge(Icons.warning_amber, Colors.amber, label);
-      default:
-        return _Badge(Icons.help_outline, Colors.grey, label);
-    }
+    return _Badge(doorStateIcon(state), doorStateColor(state), label);
+  }
+}
+
+IconData doorStateIcon(String state) {
+  switch (state) {
+    case 'locked':
+      return Icons.lock;
+    case 'unlocked':
+      return Icons.lock_open;
+    case 'unlocked_shortly':
+      return Icons.lock_clock;
+    case 'propped':
+      return Icons.warning_amber;
+    default:
+      return Icons.help_outline;
+  }
+}
+
+Color doorStateColor(String state) {
+  switch (state) {
+    case 'locked':
+      return Colors.red;
+    case 'unlocked':
+      return Colors.green;
+    case 'unlocked_shortly':
+      return Colors.orange;
+    case 'propped':
+      return Colors.amber;
+    default:
+      return Colors.grey;
   }
 }
 

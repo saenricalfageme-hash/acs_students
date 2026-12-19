@@ -155,4 +155,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String areaActionError(String areaId) {
     return '$areaId: no se ha podido enviar la acción. Comprueba la conexión con el servidor.';
   }
+
+  @override
+  String spaceLockSummary(int locked, int total) {
+    return '$locked de $total bloqueadas';
+  }
+
+  @override
+  String get spaceAllLocked => 'Todas las puertas bloqueadas';
+
+  @override
+  String get spaceAllUnlocked => 'Todas las puertas desbloqueadas';
 }

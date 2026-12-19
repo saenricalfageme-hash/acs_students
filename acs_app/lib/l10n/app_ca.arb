@@ -244,5 +244,25 @@
         "type": "String"
       }
     }
+  },
+  "spaceLockSummary": "{locked} de {total} bloquejades",
+  "@spaceLockSummary": {
+    "description": "Resum a sobre de les portes d'un espai: quantes són bloquejades.",
+    "placeholders": {
+      "locked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "spaceAllLocked": "Totes les portes bloquejades",
+  "@spaceAllLocked": {
+    "description": "Resum quan totes les portes de l'espai són locked."
+  },
+  "spaceAllUnlocked": "Totes les portes desbloquejades",
+  "@spaceAllUnlocked": {
+    "description": "Resum quan totes les portes de l'espai són unlocked."
   }
 }

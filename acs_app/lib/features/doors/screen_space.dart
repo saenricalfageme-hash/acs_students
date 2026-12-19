@@ -98,6 +98,8 @@ class _ScreenSpaceState extends State<ScreenSpace> {
             body: Column(
               children: <Widget>[
                 if (snapshot.hasError) const ErrorBanner(),
+                if (root.children.isNotEmpty)
+                  _buildLockSummary(root.children.cast<Door>()),
                 Expanded(
                   child: root.children.isEmpty
                       ? Center(
@@ -212,6 +214,35 @@ class _ScreenSpaceState extends State<ScreenSpace> {
     } else if (message != null) {
       messenger.showSnackBar(SnackBar(content: Text(message)));
     }
+  }
+
+  // Resum calculat amb les portes que ja es mostren; es refà a cada build.
+  Widget _buildLockSummary(List<Door> doors) {
+    final AppLocalizations texts = AppLocalizations.of(context);
+    final int locked = doors.where((Door d) => d.state == 'locked').length;
+    final bool allUnlocked = doors.every((Door d) => d.state == 'unlocked');
+    final String? state = locked == doors.length
+        ? 'locked'
+        : (allUnlocked ? 'unlocked' : null);
+    final String text = state == 'locked'
+        ? texts.spaceAllLocked
+        : (state == 'unlocked'
+              ? texts.spaceAllUnlocked
+              : texts.spaceLockSummary(locked, doors.length));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 0.0),
+      child: Row(
+        children: <Widget>[
+          if (state != null) ...<Widget>[
+            Icon(doorStateIcon(state), color: doorStateColor(state)),
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildRow(Door door) {

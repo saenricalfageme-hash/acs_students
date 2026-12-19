@@ -1888,4 +1888,169 @@ void main() {
       });
     }
   });
+
+  group('Història 4.2: resum de portes bloquejades', () {
+    String hallOf(List<String> states) {
+      final String doors = List<String>.generate(
+        states.length,
+        (int i) =>
+            '{"fromSpace":"exterior","closed":true,"toSpace":"hall",'
+            '"id":"D${i + 1}","state":"${states[i]}"}',
+      ).join(',');
+      return '{"access_doors":[$doors],"id":"hall","class":"space"}';
+    }
+
+    Future<void> openSpace(WidgetTester tester, String id) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+      if (id == 'exterior') {
+        await tester.tap(find.text('exterior'));
+      } else {
+        await tester.tap(find.text('ground_floor'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(id));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> leave(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 16));
+    }
+
+    Future<void> expectSummary(
+      WidgetTester tester,
+      List<String> states,
+      String text, {
+      IconData? icon,
+      Color? color,
+    }) async {
+      final FakeServer server = FakeServer();
+      server.bodies['hall'] = hallOf(states);
+      await withServer(server, () async {
+        await openSpace(tester, 'hall');
+        expect(find.text(text), findsOneWidget);
+        final Finder summaryIcon = find.descendant(
+          of: find
+              .ancestor(of: find.text(text), matching: find.byType(Row))
+              .first,
+          matching: find.byType(Icon),
+        );
+        if (icon == null) {
+          expect(summaryIcon, findsNothing);
+        } else {
+          expect(tester.widget<Icon>(summaryIcon).icon, icon);
+          expect(tester.widget<Icon>(summaryIcon).color, color);
+        }
+        await leave(tester);
+      });
+    }
+
+    testWidgets('E04-REQ-14: una de tres bloquejades', (tester) async {
+      await expectSummary(tester, <String>[
+        'locked',
+        'unlocked',
+        'unlocked',
+      ], '1 de 3 bloquejades');
+    });
+
+    testWidgets('E04-REQ-14: barreja amb unlocked_shortly', (tester) async {
+      await expectSummary(tester, <String>[
+        'locked',
+        'locked',
+        'unlocked_shortly',
+      ], '2 de 3 bloquejades');
+    });
+
+    testWidgets('E04-REQ-15: totes bloquejades', (tester) async {
+      await expectSummary(
+        tester,
+        <String>['locked', 'locked', 'locked'],
+        'Totes les portes bloquejades',
+        icon: Icons.lock,
+        color: Colors.red,
+      );
+    });
+
+    testWidgets('E04-REQ-16: totes desbloquejades', (tester) async {
+      await expectSummary(
+        tester,
+        <String>['unlocked', 'unlocked', 'unlocked'],
+        'Totes les portes desbloquejades',
+        icon: Icons.lock_open,
+        color: Colors.green,
+      );
+    });
+
+    testWidgets('E04-REQ-16: propped no compta com a desbloquejada', (
+      tester,
+    ) async {
+      await expectSummary(tester, <String>[
+        'unlocked',
+        'unlocked',
+        'propped',
+      ], '0 de 3 bloquejades');
+    });
+
+    testWidgets('E04-REQ-17: espai sense portes, cap indicador', (
+      tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await openSpace(tester, 'exterior');
+        expect(find.text("Aquest espai no té portes."), findsOneWidget);
+        expect(find.textContaining('bloquejades'), findsNothing);
+        expect(find.textContaining('Totes'), findsNothing);
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-18: el refresc canvia l\'indicador', (tester) async {
+      final FakeServer server = FakeServer();
+      server.bodies['hall'] = hallOf(<String>['unlocked', 'unlocked']);
+      await withServer(server, () async {
+        await openSpace(tester, 'hall');
+        expect(find.text('Totes les portes desbloquejades'), findsOneWidget);
+        server.bodies['hall'] = hallOf(<String>['locked', 'locked']);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        expect(find.text('Totes les portes bloquejades'), findsOneWidget);
+        await leave(tester);
+      });
+    });
+
+    for (final MapEntry<Locale, String> e in <Locale, String>{
+      const Locale('es'): '1 de 2 bloqueadas',
+      const Locale('en'): '1 of 2 locked',
+    }.entries) {
+      testWidgets('E04-REQ-18: idioma ${e.key.languageCode}', (tester) async {
+        final FakeServer server = FakeServer();
+        server.bodies['hall'] = hallOf(<String>['locked', 'unlocked']);
+        await withServer(server, () async {
+          await pumpApp(tester, systemLocale: e.key);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('ground_floor'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('hall'));
+          await tester.pumpAndSettle();
+          expect(find.text(e.value), findsOneWidget);
+          await leave(tester);
+        });
+      });
+    }
+
+    testWidgets('E04-REQ-18: les particions no tenen indicador', (
+      tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('ground_floor'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('bloquejades'), findsNothing);
+        await leave(tester);
+      });
+    });
+  });
 }

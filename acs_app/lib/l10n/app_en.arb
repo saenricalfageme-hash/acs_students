@@ -38,5 +38,8 @@
   "areaCouldNotLockOpen": "Could not lock: the door is open",
   "areaDialogClose": "OK",
   "areaNoDoors": "{areaId}: this area has no doors.",
-  "areaActionError": "{areaId}: the action could not be sent. Check the connection to the server."
+  "areaActionError": "{areaId}: the action could not be sent. Check the connection to the server.",
+  "spaceLockSummary": "{locked} of {total} locked",
+  "spaceAllLocked": "All doors locked",
+  "spaceAllUnlocked": "All doors unlocked"
 }
