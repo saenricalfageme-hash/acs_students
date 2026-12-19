@@ -3,7 +3,7 @@ title: "L'app es veu en català, castellà i anglès"
 type: feature
 ticket: '1'
 created: '2026-12-19'
-status: built
+status: done
 baseline_revision: 'e21ee572a78dc48e95bad53a64c183b91ca10458'
 route: full
 route_source: auto

@@ -3,7 +3,7 @@ title: "L'Ana veu l'estat de cada porta i els canvis del simulador"
 type: feature
 ticket: '3'
 created: '2026-12-19'
-status: built
+status: done
 baseline_revision: '79aeb6ba6872e33239fb889269e628fc3dac25c1'
 route: full
 route_source: auto

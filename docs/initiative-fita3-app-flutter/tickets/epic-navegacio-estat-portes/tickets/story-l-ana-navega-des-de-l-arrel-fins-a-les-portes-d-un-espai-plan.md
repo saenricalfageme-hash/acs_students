@@ -3,7 +3,7 @@ title: "L'Ana navega des de l'arrel fins a les portes d'un espai"
 type: feature
 ticket: '2'
 created: '2026-12-19'
-status: built
+status: done
 baseline_revision: '19b2c2ec7c8dc15ceff1869f8f65df254cfc81a6'
 route: full
 route_source: auto

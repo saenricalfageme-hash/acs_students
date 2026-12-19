@@ -3,7 +3,7 @@ title: 'El servidor respon get_children'
 type: feature
 ticket: '1'
 created: '2026-12-19'
-status: built
+status: done
 baseline_revision: 'abc80c98aea0bf4d1d7dc2b24a38e16c072e674a'
 route: oneshot
 route_source: auto
