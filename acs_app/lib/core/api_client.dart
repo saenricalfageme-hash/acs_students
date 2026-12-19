@@ -16,6 +16,10 @@ const String credential = '11343';
 // de retard (decisions §5): si no, es veuria l'error en lloc de la càrrega.
 const Duration _timeout = Duration(seconds: 15);
 
+// Cada quant les pantalles visibles tornen a demanar les dades, perquè es vegin
+// els canvis fets des del simulador (tutorial §5.2).
+const Duration refreshPeriod = Duration(seconds: 5);
+
 final Logger _logger = Logger();
 
 Future<Tree> getTree(String areaId) async {

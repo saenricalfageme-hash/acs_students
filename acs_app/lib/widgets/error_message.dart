@@ -26,3 +26,31 @@ class ErrorMessage extends StatelessWidget {
     );
   }
 }
+
+// Variant compacta, per sobre d'una llista que ja es mostra: avisa que un
+// refresc ha fallat i que les dades poden no estar al dia.
+class ErrorBanner extends StatelessWidget {
+  const ErrorBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      color: colors.errorContainer,
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.cloud_off, color: colors.onErrorContainer),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              connectionError,
+              style: TextStyle(color: colors.onErrorContainer),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

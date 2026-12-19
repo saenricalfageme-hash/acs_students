@@ -51,6 +51,24 @@ void main() {
     expect(doors.first.closed, isTrue);
   });
 
+  test('E01-REQ-14: hall: origen i destinació de D3 i D4', () {
+    final List<Door> doors = parse(hallJson).root.children.cast<Door>();
+    expect(doors[0].fromSpace, 'exterior');
+    expect(doors[0].toSpace, 'hall');
+    expect(doors[1].fromSpace, 'stairs');
+    expect(doors[1].toSpace, 'hall');
+  });
+
+  test('E01-REQ-14: una porta sense fromSpace el té a null', () {
+    const String json =
+        '{"access_doors":[{"closed":false,"toSpace":"hall","id":"D9",'
+        '"state":"locked"}],"id":"hall","class":"space"}';
+    final Door door = parse(json).root.children.single as Door;
+    expect(door.fromSpace, isNull);
+    expect(door.toSpace, 'hall');
+    expect(door.closed, isFalse);
+  });
+
   test('exterior: espai sense portes', () {
     final Area root = parse(exteriorJson).root;
     expect(root, isA<Space>());

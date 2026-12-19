@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
@@ -18,11 +20,47 @@ class ScreenPartition extends StatefulWidget {
 
 class _ScreenPartitionState extends State<ScreenPartition> {
   late Future<Tree> futureTree;
+  // Última resposta bona: si un refresc falla, es continua mostrant.
+  Tree? _lastTree;
+  bool _loading = false;
+  late final Timer _timer;
 
   @override
   void initState() {
     super.initState();
-    futureTree = getTree(widget.id);
+    _load();
+    _timer = Timer.periodic(refreshPeriod, (_) => _refreshIfVisible());
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  void _load() {
+    _loading = true;
+    futureTree = getTree(widget.id)
+        .then((Tree t) => _lastTree = t)
+        .whenComplete(() => _loading = false);
+    // Un refresc pot fallar abans que el FutureBuilder s'hi subscrigui (al
+    // frame següent) i l'error sortiria com a no gestionat. getTree ja el
+    // registra i el FutureBuilder el rep igualment.
+    futureTree.ignore();
+  }
+
+  // mounted evita el setState d'una ruta que Home ja ha tret de la pila. Si
+  // l'anterior petició encara no ha respost (servidor lent) no se'n llança cap
+  // altra: una resposta endarrerida podria tapar dades més noves.
+  void _refresh() {
+    if (mounted && !_loading) setState(_load);
+  }
+
+  // Només es refresca la pantalla que es veu.
+  void _refreshIfVisible() {
+    if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+      _refresh();
+    }
   }
 
   @override
@@ -30,17 +68,25 @@ class _ScreenPartitionState extends State<ScreenPartition> {
     return FutureBuilder<Tree>(
       future: futureTree,
       builder: (context, snapshot) {
-        if (snapshot.hasData) {
-          final Area root = snapshot.data!.root;
+        final Tree? tree = _lastTree;
+        if (tree != null) {
+          final Area root = tree.root;
           return Scaffold(
             appBar: _buildAppBar(root.id),
-            body: ListView.separated(
-              padding: const EdgeInsets.all(16.0),
-              itemCount: root.children.length,
-              itemBuilder: (BuildContext context, int i) =>
-                  _buildRow(root.children[i]),
-              separatorBuilder: (BuildContext context, int index) =>
-                  const Divider(),
+            body: Column(
+              children: <Widget>[
+                if (snapshot.hasError) const ErrorBanner(),
+                Expanded(
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(16.0),
+                    itemCount: root.children.length,
+                    itemBuilder: (BuildContext context, int i) =>
+                        _buildRow(root.children[i]),
+                    separatorBuilder: (BuildContext context, int index) =>
+                        const Divider(),
+                  ),
+                ),
+              ],
             ),
           );
         } else if (snapshot.hasError) {
@@ -93,17 +139,24 @@ class _ScreenPartitionState extends State<ScreenPartition> {
     }
   }
 
+  // En tornar enrere es tornen a demanar les dades (tutorial §5.3).
   void _navigateDownPartition(String childId) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => ScreenPartition(id: childId),
-      ),
-    );
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (context) => ScreenPartition(id: childId),
+          ),
+        )
+        .then((_) => _refresh());
   }
 
   void _navigateDownSpace(String childId) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (context) => ScreenSpace(id: childId)),
-    );
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (context) => ScreenSpace(id: childId),
+          ),
+        )
+        .then((_) => _refresh());
   }
 }

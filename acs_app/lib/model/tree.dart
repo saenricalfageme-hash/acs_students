@@ -18,8 +18,17 @@ class Door {
   final String id;
   final String state;
   final bool closed;
+  // El servidor només envia els espais que no són null.
+  final String? fromSpace;
+  final String? toSpace;
 
-  Door({required this.id, required this.state, required this.closed});
+  Door({
+    required this.id,
+    required this.state,
+    required this.closed,
+    this.fromSpace,
+    this.toSpace,
+  });
 }
 
 // Arbre d'un sol nivell, tal com el retorna get_children: l'arrel i els seus
@@ -44,7 +53,15 @@ class Tree {
     } else if (dec['class'] == 'space') {
       final List<Door> children = <Door>[];
       for (final Map<String, dynamic> d in dec['access_doors']) {
-        children.add(Door(id: d['id'], state: d['state'], closed: d['closed']));
+        children.add(
+          Door(
+            id: d['id'],
+            state: d['state'],
+            closed: d['closed'],
+            fromSpace: d['fromSpace'],
+            toSpace: d['toSpace'],
+          ),
+        );
       }
       root = Space(dec['id'], children);
     } else {
