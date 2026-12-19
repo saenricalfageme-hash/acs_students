@@ -129,6 +129,11 @@ Seguim Material Design 3 i les heurístiques de Nielsen, sobretot:
   `closed=false`. Tots els textos passen per l'i18n.
 - **Coherència:** les mateixes icones i colors per al mateix estat a totes les pantalles.
 - **Control de l'usuari:** botó Home sempre visible i fletxa enrere estàndard.
+- **Llista de particions per seccions:** a la pantalla d'àrees, les particions surten sota
+  «Plantes» i els espais sota «Espais» (per exemple, a `building`: `basement`, `ground_floor`,
+  `floor1` / `stairs`, `exterior`), amb els títols traduïts. Només es mostren les capçaleres si
+  hi ha fills dels dos tipus (a `ground_floor` no). Decisió presa a partir del disseny fet a
+  Figma.
 
 Proposta de codificació visual dels estats:
 

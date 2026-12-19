@@ -93,3 +93,5 @@ Contramètriques: per a OKR-1, cap requisit fora de `docs/decisions.md`; per a O
 - Decision (2026-12-19): l'indicador "totes bloquejades/desbloquejades" (nota A) és una història separada a E04, perquè sigui el primer que es retalla.
 - Parked: dreceres a portes i àrees recents i a portes obertes massa estona (OKR-1 Excel·lent). Només entren si tota la resta està acabada.
 - Decision (2026-12-19): només es detallen ara les històries 1.1 i 1.2; la resta es detallen en el moment de començar-les.
+- Decision (2026-12-19, usuari): l'indicador «totes bloquejades/desbloquejades» (E04) es fa només a la pantalla d'espai; l'indicador de particions (OKR-1 Excel·lent) i el camp opcional de `get_children` queden aparcats, i INV-9 no fa servir l'excepció.
+- Decision (2026-12-19, usuari): nova història 1.4 a E01 que separa en «Plantes» i «Espais» la llista de particions (decisions §6).

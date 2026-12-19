@@ -44,3 +44,18 @@ after = [2]
 hitl = false
 risk = "low"
 refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "L'Ana veu les plantes separades dels espais"
+description = "A la pantalla d'àrees, les particions surten a la secció «Plantes» i els espais a la secció «Espais», amb els títols traduïts als tres idiomes."
+verify = "A l'arrel l'Ana veu «Plantes» amb basement, ground_floor i floor1, i «Espais» amb stairs i exterior; a ground_floor no hi ha cap capçalera."
+covers = ["E01-REQ-15", "E01-REQ-16", "E01-REQ-17"]
+okrs = ["OKR-1", "OKR-2"]
+invariants = ["INV-3", "INV-7"]
+context = ["docs/decisions.md"]
+after = [3]
+hitl = false
+risk = "low"
+refine = true

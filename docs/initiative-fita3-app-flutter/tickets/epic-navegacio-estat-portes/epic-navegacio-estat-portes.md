@@ -98,3 +98,4 @@ L'Ana arriba des de l'arrel a les portes de qualsevol espai i en veu l'estat rea
 - Decision (2026-12-19, usuari): E01-REQ-14 s'afegeix a la història 3: cada porta mostra `fromSpace → toSpace`, que el servidor ja envia, sense tocar-lo.
 - Decision (2026-12-19, usuari): textos dels estats en català, que E02 traduirà: `locked` "Bloquejada", `unlocked` "Desbloquejada", `unlocked_shortly` "Desbloquejada uns segons", `propped` "Oberta massa estona"; "Oberta" i "Tancada". Icones i colors, els de la taula de decisions §6.
 - Decision (2026-12-19, usuari): el refresc periòdic (E01-REQ-12) és cada 5 s.
+- Decision (2026-12-19, usuari): s'afegeix la història 4, «L'Ana veu les plantes separades dels espais» (E01-REQ-15 a E01-REQ-17, ids propis de la història). Va després de la 3 i abans de la 1 d'epic-accions-arees, que toca les mateixes files.
