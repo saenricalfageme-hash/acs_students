@@ -17,19 +17,22 @@ risk: medium
 
 ## Description
 
-A la pantalla de portes, l'Ana bloqueja, desbloqueja, obre o tanca una porta amb els botons que tenen sentit segons l'estat. Mentre espera veu un indicador i, en acabar, l'estat nou o el motiu del rebuig. Una persona fa l'experiment del retard de 5 s, apunta les mesures a `docs/mesures.md` i treu el `Thread.sleep` del servidor.
+A la pantalla de portes, l'Ana bloqueja, desbloqueja, obre o tanca una porta amb els botons d'icona que tenen sentit segons l'estat. Mentre espera veu un indicador i, en acabar, l'estat nou o el motiu del rebuig. Una persona fa l'experiment del retard de 5 s, apunta les mesures a `docs/mesures.md` i treu el `Thread.sleep` del servidor.
 
 ## Requirements
 
-Botons segons l'estat (INV-2):
+Botons d'icona segons l'estat (INV-2). Cada botó té la seva icona i un tooltip traduït: desbloquejar, bloquejar, obrir o tancar.
 
-- **E03-REQ-01 — Porta bloquejada:** WHEN una porta és `locked`, l'app shall oferir-hi només el botó "Desbloquejar".
-- **E03-REQ-01 — Desbloquejada i tancada:** WHEN una porta és `unlocked` i tancada, l'app shall oferir-hi els botons "Obrir" i "Bloquejar".
-- **E03-REQ-01 — Desbloquejada i oberta:** WHEN una porta és `unlocked` i oberta, l'app shall oferir-hi només el botó "Tancar".
-- **E03-REQ-01 — Uns segons, tancada:** WHEN una porta és `unlocked_shortly` i tancada, l'app shall oferir-hi només el botó "Obrir".
-- **E03-REQ-01 — Uns segons, oberta:** WHEN una porta és `unlocked_shortly` i oberta, l'app shall oferir-hi només el botó "Tancar".
-- **E03-REQ-01 — Oberta massa estona:** WHEN una porta és `propped`, l'app shall oferir-hi només el botó "Tancar".
+- **E03-REQ-01 — Porta bloquejada:** WHEN una porta és `locked`, l'app shall oferir-hi només el botó de desbloquejar.
+- **E03-REQ-01 — Desbloquejada i tancada:** WHEN una porta és `unlocked` i tancada, l'app shall oferir-hi els botons d'obrir i de bloquejar.
+- **E03-REQ-01 — Desbloquejada i oberta:** WHEN una porta és `unlocked` i oberta, l'app shall oferir-hi només el botó de tancar.
+- **E03-REQ-01 — Uns segons, tancada:** WHEN una porta és `unlocked_shortly` i tancada, l'app shall oferir-hi només el botó d'obrir.
+- **E03-REQ-01 — Uns segons, oberta:** WHEN una porta és `unlocked_shortly` i oberta, l'app shall oferir-hi només el botó de tancar.
+- **E03-REQ-01 — Oberta massa estona:** WHEN una porta és `propped`, l'app shall oferir-hi només el botó de tancar.
 - **E03-REQ-01 — Estat desconegut:** IF una porta té un estat que l'app no coneix, THEN l'app shall mostrar-la sense cap botó d'acció.
+- **E03-REQ-01 — Icones:** l'app shall dibuixar bloquejar amb cadenat tancat, desbloquejar amb cadenat obert, obrir amb porta oberta i tancar amb porta tancada.
+- **E03-REQ-01 (INV-3) — Tooltip traduït:** WHEN l'Ana deixa el cursor sobre un botó d'acció, l'app shall mostrar-ne el tooltip en l'idioma triat.
+- **E03-REQ-01 — Sense text:** l'app shall mostrar cada botó d'acció només amb la icona, sense etiqueta de text visible.
 
 Petició:
 
@@ -76,6 +79,7 @@ Mesura (decisions §5, OKR-3):
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
 | E03-REQ-01 | Les sis combinacions d'estat i obertura de la llista | Només els botons indicats; cap botó si l'estat és desconegut | Test de widgets |
+| E03-REQ-01 | Els quatre botons, en ca, es i en | Icones `lock`, `lock_open`, porta oberta i porta tancada, com els estats; tooltip traduït; cap text visible | Test de widgets |
 | E03-REQ-02 | Prémer "Obrir" a `D3` | Una petició `reader?credential=11343&action=open&datetime=…&doorId=D3` | Test de widgets amb `MockClient` |
 | E03-REQ-02 | Hora simulada 15:05 | `datetime` acaba en `T15:05`, no `T03:05` | Test unitari de `date_utils` |
 | E03-REQ-03 | Resposta del servidor endarrerida 5 s | Indicador a la fila i cap botó actiu fins que respon | Test de widgets amb temps simulat |
@@ -112,6 +116,7 @@ Verify: amb `Thread.sleep(5000)` temporal al servidor, l'Ana obre `D3`: veu l'in
 - Decision (2026-12-19, usuari): motius coneguts (`RequestReader`): `user doesn't exists`, `User <nom> has no group assigned`, `Not allowed action <acció> for group <grup>`, `Current date or time is not in Schedule for group <grup>`, `User group <grup> is not authorized for this space`. El grup, l'usuari i l'acció es mostren tal com arriben.
 - Decision (2026-12-19): E03-REQ-01 segueix les transicions del servidor (`Locked`, `Unlocked`, `UnlockedShortly`, `Propped`); l'app només ho presenta (INV-2).
 - Hitl: una persona posa el `Thread.sleep(5000)` després de `out.flush()` al `WebServer` (sessió 8), fa les mesures, escriu `docs/mesures.md` i treu el `sleep`.
-- Assumption: sense disseny d'UX propi, els botons són de text a la fila de la porta, sota els badges, i l'indicador és un `CircularProgressIndicator` petit a la mateixa fila; el missatge és un `SnackBar`.
-- Assumption: l'epic no té ids `E03-REQ-xx`; aquesta història fa servir els seus propis, en el mateix format que les d'E01.
+- Decision (2026-12-19, usuari): botons d'icona amb tooltip traduït als tres idiomes, perquè la sessió 8 diu que els botons de text no són la manera de fer-ho. Icones coherents amb les dels estats (1.3): `lock` per bloquejar, `lock_open` per desbloquejar, `meeting_room_outlined` per obrir i `door_front_door_outlined` per tancar. L'indicador d'espera és un `CircularProgressIndicator` petit a la fila.
+- Assumption: els botons van a la fila de la porta, sota els badges; el missatge és un `SnackBar`.
+- Decision (2026-12-19, usuari): els ids `E03-REQ-xx` propis de la història es mantenen; l'epic no es toca.
 - Fitxers que decisions §3 assigna a la història: `door_actions.dart`, `core/request_timer.dart`, `core/date_utils.dart`.
