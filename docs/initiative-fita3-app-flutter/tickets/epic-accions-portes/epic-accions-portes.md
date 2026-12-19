@@ -64,4 +64,4 @@ L'Ana actua sobre una porta i sempre sap què passa, fins i tot quan el servidor
 ## Notes
 
 - Decision (2026-12-19): la mesura del retard va dins de la història d'accions, no en una història a part.
-- Unknown: com evitar que el `Timer` del refresc periòdic redibuixi la llista i amagui l'indicador d'una acció en curs (risc del PRD); es resol en detallar la història.
+- Decision (2026-12-19): el risc del `Timer` es resol a la història 3.1: l'acció en curs es guarda fora del `FutureBuilder` i els refrescos salten mentre n'hi ha una.

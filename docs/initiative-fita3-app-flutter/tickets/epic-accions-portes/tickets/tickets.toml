@@ -13,5 +13,4 @@ context = ["docs/decisions.md", "docs/sessio_8_practiques_acs_delay.pdf"]
 after = ["1.3", "2.1"]
 hitl = true
 risk = "medium"
-unknown = "Com s'evita que el Timer del refresc periòdic amagui l'indicador d'una acció en curs?"
 refine = true
