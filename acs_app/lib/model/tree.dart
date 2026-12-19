@@ -1,0 +1,54 @@
+// Composite del client, igual que al servidor Java: Area -> Partition / Space.
+abstract class Area {
+  final String id;
+  final List<dynamic> children;
+
+  Area(this.id, this.children);
+}
+
+class Partition extends Area {
+  Partition(super.id, List<Area> super.children);
+}
+
+class Space extends Area {
+  Space(super.id, List<Door> super.children);
+}
+
+class Door {
+  final String id;
+  final String state;
+  final bool closed;
+
+  Door({required this.id, required this.state, required this.closed});
+}
+
+// Arbre d'un sol nivell, tal com el retorna get_children: l'arrel i els seus
+// fills. Si l'arrel és una partició, els fills són àrees sense els seus propis
+// fills; si és un espai, els fills són les portes que hi donen accés.
+class Tree {
+  late final Area root;
+
+  Tree(Map<String, dynamic> dec) {
+    if (dec['class'] == 'partition') {
+      final List<Area> children = <Area>[];
+      for (final Map<String, dynamic> area in dec['areas']) {
+        if (area['class'] == 'partition') {
+          children.add(Partition(area['id'], <Area>[]));
+        } else if (area['class'] == 'space') {
+          children.add(Space(area['id'], <Door>[]));
+        } else {
+          throw FormatException('classe d\'àrea desconeguda: ${area['class']}');
+        }
+      }
+      root = Partition(dec['id'], children);
+    } else if (dec['class'] == 'space') {
+      final List<Door> children = <Door>[];
+      for (final Map<String, dynamic> d in dec['access_doors']) {
+        children.add(Door(id: d['id'], state: d['state'], closed: d['closed']));
+      }
+      root = Space(dec['id'], children);
+    } else {
+      throw FormatException('classe d\'àrea desconeguda: ${dec['class']}');
+    }
+  }
+}
