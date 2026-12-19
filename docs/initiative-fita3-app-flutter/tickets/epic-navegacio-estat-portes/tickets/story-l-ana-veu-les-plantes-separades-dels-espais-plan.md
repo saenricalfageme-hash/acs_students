@@ -3,7 +3,7 @@ title: "L'Ana veu les plantes separades dels espais"
 type: feature
 ticket: story-l-ana-veu-les-plantes-separades-dels-espais
 created: '2026-12-19'
-status: built
+status: done
 baseline_revision: '5d01182205c0e6f183fd9e0991e0e7fda26cabb6'
 route: full
 route_source: auto
