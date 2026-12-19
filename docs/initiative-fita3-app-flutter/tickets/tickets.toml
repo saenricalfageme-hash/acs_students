@@ -1,0 +1,36 @@
+# Èpiques de la iniciativa, en ordre de construcció (mapa d'èpiques del PRD, tal com és).
+
+[[epic]]
+id = 1
+slug = "epic-navegacio-estat-portes"
+title = "Navegació i estat de les portes"
+description = "L'Ana arriba des de l'arrel a les portes de qualsevol espai i en veu l'estat amb icona, color i text, connectada al servidor real."
+covers = ["CAP-1", "CAP-2"]
+okrs = ["OKR-1", "OKR-2"]
+
+[[epic]]
+id = 2
+slug = "epic-idiomes"
+title = "Idiomes"
+description = "Totes les pantalles i missatges de l'app es veuen en català, castellà i anglès."
+covers = ["CAP-3"]
+okrs = ["OKR-2"]
+after = [{ epic = 1, needs = "les pantalles d'E01" }]
+
+[[epic]]
+id = 3
+slug = "epic-accions-portes"
+title = "Accions sobre portes"
+description = "L'Ana bloqueja, desbloqueja, obre i tanca una porta, veu l'espera i després l'estat nou o el motiu del rebuig."
+covers = ["CAP-4", "CAP-6"]
+okrs = ["OKR-1", "OKR-3"]
+after = [{ epic = 1, needs = "la pantalla d'espai" }, { epic = 2, needs = "els textos traduïbles" }]
+
+[[epic]]
+id = 4
+slug = "epic-accions-arees"
+title = "Accions sobre àrees"
+description = "L'Ana bloqueja o desbloqueja una partició o un espai sencer i veu el resum i les portes que han fallat, amb el motiu."
+covers = ["CAP-5", "CAP-6", "CAP-2"]
+okrs = ["OKR-1", "OKR-3"]
+after = [{ epic = 1, needs = "l'estat de les portes a la pantalla d'espai" }, { epic = 3, needs = "el patró d'acció, espera i resultat" }]

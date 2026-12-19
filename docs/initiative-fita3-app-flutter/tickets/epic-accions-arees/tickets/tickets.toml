@@ -1,0 +1,31 @@
+# Històries d'E04, en ordre de construcció.
+
+[[entry]]
+id = 1
+type = "story"
+title = "L'Ana bloqueja o desbloqueja una àrea i veu el resum"
+description = "L'Ana bloqueja o desbloqueja una partició o un espai, i l'app mostra el resum 'X de N' i les portes que han fallat amb el motiu, traduït si és conegut."
+verify = "Amb una porta de ground_floor oberta, l'Ana bloqueja ground_floor i veu quantes portes s'han bloquejat i quina ha fallat i per què."
+covers = ["CAP-5", "CAP-6"]
+okrs = ["OKR-1", "OKR-3"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-6", "INV-7", "INV-8"]
+context = ["docs/decisions.md"]
+after = ["3.1"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "L'Ana veu quan totes les portes d'una àrea estan bloquejades o desbloquejades"
+description = "Extra de la nota A: la pantalla d'un espai indica quan totes les seves portes estan bloquejades o totes desbloquejades; opcionalment també les particions, amb el camp nou de get_children."
+verify = "Després de bloquejar room1, la pantalla de room1 indica que totes les seves portes estan bloquejades."
+covers = ["CAP-2"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-3", "INV-9"]
+context = ["docs/decisions.md"]
+after = ["1.3"]
+hitl = false
+risk = "low"
+refine = true

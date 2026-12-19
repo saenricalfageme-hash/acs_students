@@ -1,0 +1,16 @@
+# Històries d'E02, en ordre de construcció.
+
+[[entry]]
+id = 1
+type = "story"
+title = "L'app es veu en català, castellà i anglès"
+description = "Tots els textos de l'app passen a fitxers .arb en ca, es i en; l'idioma inicial és el del sistema i es canvia amb un selector a la barra superior."
+verify = "Canviant l'idioma amb el selector, les pantalles d'àrees i de portes i els missatges d'error queden traduïts sense cap text en un altre idioma."
+covers = ["CAP-3"]
+okrs = ["OKR-2"]
+invariants = ["INV-3"]
+context = ["docs/decisions.md"]
+after = ["1.3"]
+hitl = false
+risk = "low"
+refine = true

@@ -1,0 +1,17 @@
+# Històries d'E03, en ordre de construcció.
+
+[[entry]]
+id = 1
+type = "story"
+title = "L'Ana actua sobre una porta i veu el resultat"
+description = "L'Ana bloqueja, desbloqueja, obre o tanca una porta amb indicador d'espera i veu l'estat nou o el motiu del rebuig. Una persona fa l'experiment del retard, apunta les mesures a docs/mesures.md i treu el Thread.sleep."
+verify = "Amb Thread.sleep(5000), l'Ana obre D3 i veu l'indicador i el botó desactivat; en acabar veu D3 oberta. docs/mesures.md té la taula d'abans i després."
+covers = ["CAP-4", "CAP-6"]
+okrs = ["OKR-1", "OKR-3"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-5", "INV-6", "INV-7", "INV-8"]
+context = ["docs/decisions.md", "docs/sessio_8_practiques_acs_delay.pdf"]
+after = ["1.3", "2.1"]
+hitl = true
+risk = "medium"
+unknown = "Com s'evita que el Timer del refresc periòdic amagui l'indicador d'una acció en curs?"
+refine = true
