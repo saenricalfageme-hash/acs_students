@@ -57,6 +57,7 @@ L'Ana arriba des de l'arrel a les portes de qualsevol espai i en veu l'estat rea
 - **E01-REQ-11 — Refresc en tornar:** WHEN l'Ana torna enrere a una pantalla, l'app shall tornar a demanar al servidor les dades d'aquella àrea.
 - **E01-REQ-12 — Refresc periòdic:** WHILE una pantalla és visible, l'app shall tornar a demanar al servidor les dades de la seva àrea a intervals fixos.
 - **E01-REQ-13 — Error de xarxa:** IF el servidor no respon a `get_children`, THEN l'app shall mostrar un missatge llegible en lloc de la llista.
+- **E01-REQ-14 — Espais de la porta:** l'app shall mostrar a cada porta l'espai d'origen i l'espai de destinació que envia el servidor.
 
 ## Story Coverage Matrix
 
@@ -64,7 +65,7 @@ L'Ana arriba des de l'arrel a les portes de qualsevol espai i en veu l'estat rea
 | --- | --- | --- | --- | --- |
 | **1** | El servidor respon `get_children` per a `ROOT`, particions i espais | E01-REQ-01, E01-REQ-02, E01-REQ-03 | INV-9 | OKR-1 |
 | **2** | L'Ana navega des de l'arrel fins a les portes d'un espai | E01-REQ-04, E01-REQ-05, E01-REQ-06, E01-REQ-07, E01-REQ-08, E01-REQ-13 | INV-3, INV-5, INV-6, INV-7 | OKR-1 |
-| **3** | L'Ana veu l'estat de cada porta i els canvis del simulador | E01-REQ-09, E01-REQ-10, E01-REQ-11, E01-REQ-12 | INV-3, INV-4 | OKR-1, OKR-2 |
+| **3** | L'Ana veu l'estat de cada porta i els canvis del simulador | E01-REQ-09, E01-REQ-10, E01-REQ-11, E01-REQ-12, E01-REQ-14 | INV-3, INV-4, INV-7 | OKR-1, OKR-2 |
 
 ## Done when
 
@@ -94,3 +95,6 @@ L'Ana arriba des de l'arrel a les portes de qualsevol espai i en veu l'estat rea
 - Decision (2026-12-19, confirmada per l'usuari): fins a epic-idiomes, els textos d'E01 es defineixen en un sol lloc, perquè E02 els passi als `.arb` sense buscar-los per les pantalles (INV-3).
 - Decision (2026-12-19): a petició de l'usuari, la història 1 només fa el servidor (`get_children`), encara que sigui una capa sola, perquè té un criteri propi que es pot comprovar al navegador.
 - Decision (2026-12-19): ordre 1 → 2 → 3. La 2 necessita el `get_children` de la 1, i la 3 necessita les pantalles de la 2.
+- Decision (2026-12-19, usuari): E01-REQ-14 s'afegeix a la història 3: cada porta mostra `fromSpace → toSpace`, que el servidor ja envia, sense tocar-lo.
+- Decision (2026-12-19, usuari): textos dels estats en català, que E02 traduirà: `locked` "Bloquejada", `unlocked` "Desbloquejada", `unlocked_shortly` "Desbloquejada uns segons", `propped` "Oberta massa estona"; "Oberta" i "Tancada". Icones i colors, els de la taula de decisions §6.
+- Decision (2026-12-19, usuari): el refresc periòdic (E01-REQ-12) és cada 5 s.
