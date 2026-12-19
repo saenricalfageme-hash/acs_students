@@ -3,7 +3,7 @@ title: "L'Ana veu quan totes les portes d'un espai estan bloquejades o desbloque
 type: feature
 ticket: story-l-ana-veu-quan-totes-les-portes-d-un-espai-estan-bloquejades
 created: '2026-12-19'
-status: built
+status: done
 baseline_revision: '93751b76c700606b9866eabfbb2ca7e717cc3000'
 route: full
 route_source: auto
