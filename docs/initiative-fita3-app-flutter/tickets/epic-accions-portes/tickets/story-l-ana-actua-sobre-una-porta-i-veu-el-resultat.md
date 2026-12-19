@@ -117,6 +117,6 @@ Verify: amb `Thread.sleep(5000)` temporal al servidor, l'Ana obre `D3`: veu l'in
 - Decision (2026-12-19): E03-REQ-01 segueix les transicions del servidor (`Locked`, `Unlocked`, `UnlockedShortly`, `Propped`); l'app només ho presenta (INV-2).
 - Hitl: una persona posa el `Thread.sleep(5000)` després de `out.flush()` al `WebServer` (sessió 8), fa les mesures, escriu `docs/mesures.md` i treu el `sleep`.
 - Decision (2026-12-19, usuari): botons d'icona amb tooltip traduït als tres idiomes, perquè la sessió 8 diu que els botons de text no són la manera de fer-ho. Icones coherents amb les dels estats (1.3): `lock` per bloquejar, `lock_open` per desbloquejar, `meeting_room_outlined` per obrir i `door_front_door_outlined` per tancar. L'indicador d'espera és un `CircularProgressIndicator` petit a la fila.
-- Assumption: els botons van a la fila de la porta, sota els badges; el missatge és un `SnackBar`.
+- Decision (2026-12-19, usuari): els botons van a la fila de la porta, sota els badges; el missatge és un `SnackBar`.
 - Decision (2026-12-19, usuari): els ids `E03-REQ-xx` propis de la història es mantenen; l'epic no es toca.
 - Fitxers que decisions §3 assigna a la història: `door_actions.dart`, `core/request_timer.dart`, `core/date_utils.dart`.
