@@ -29,5 +29,14 @@
   "reasonOutsideSchedule": "Ahora no está dentro del horario del grupo {group}",
   "reasonSpaceNotAllowed": "El grupo {group} no tiene acceso a este espacio",
   "sectionFloors": "Plantas",
-  "sectionSpaces": "Espacios"
+  "sectionSpaces": "Espacios",
+  "tooltipLockArea": "Bloquear el área",
+  "tooltipUnlockArea": "Desbloquear el área",
+  "areaLockSummary": "{done} de {total} bloqueadas",
+  "areaUnlockSummary": "{done} de {total} desbloqueadas",
+  "areaDoorLine": "{doorId}: {detail}",
+  "areaCouldNotLockOpen": "No se ha podido bloquear: la puerta está abierta",
+  "areaDialogClose": "Aceptar",
+  "areaNoDoors": "{areaId}: esta área no tiene puertas.",
+  "areaActionError": "{areaId}: no se ha podido enviar la acción. Comprueba la conexión con el servidor."
 }

@@ -89,3 +89,69 @@ Future<ReaderResult> sendReader(
     rethrow;
   }
 }
+
+// Estat d'una porta després d'una petició area. Només es fa servir state per
+// saber si l'acció ha arribat a la porta (INV-1): authorized no ho diu.
+class AreaDoorResult {
+  final String doorId;
+  final String state;
+  final bool closed;
+  final List<String> reasons;
+
+  AreaDoorResult({
+    required this.doorId,
+    required this.state,
+    required this.closed,
+    required this.reasons,
+  });
+}
+
+class AreaResult {
+  final String areaId;
+  final String action;
+  final List<AreaDoorResult> doors;
+
+  AreaResult({required this.areaId, required this.action, required this.doors});
+}
+
+// action: lock o unlock. now només es passa als tests.
+Future<AreaResult> sendArea(
+  String areaId,
+  String action, {
+  DateTime? now,
+}) async {
+  final Uri uri = Uri.parse(
+    '$baseUrl/area?credential=$credential&action=$action'
+    '&datetime=${formatDateTime(now ?? DateTime.now())}&areaId=$areaId',
+  );
+  final RequestTimer timer = RequestTimer('area', '$areaId $action');
+  try {
+    final http.Response response = await http.get(uri).timeout(_timeout);
+    timer.done(response.statusCode);
+    _logger.d('GET $uri -> ${response.statusCode}\n${response.body}');
+    if (response.statusCode != 200) {
+      throw Exception('el servidor ha respost ${response.statusCode} a $uri');
+    }
+    final Map<String, dynamic> d = convert.jsonDecode(response.body);
+    final List<AreaDoorResult> doors = <AreaDoorResult>[];
+    for (final Map<String, dynamic> r in d['requestsDoors'] ?? <dynamic>[]) {
+      doors.add(
+        AreaDoorResult(
+          doorId: r['doorId'],
+          state: r['state'],
+          closed: r['closed'],
+          reasons: List<String>.from(r['reasons'] ?? <String>[]),
+        ),
+      );
+    }
+    return AreaResult(
+      areaId: d['areaId'] ?? areaId,
+      action: d['action'] ?? action,
+      doors: doors,
+    );
+  } catch (e) {
+    timer.failed(e);
+    _logger.e('error a la petició $uri', error: e);
+    rethrow;
+  }
+}

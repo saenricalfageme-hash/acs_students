@@ -117,4 +117,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sectionSpaces => 'Spaces';
+
+  @override
+  String get tooltipLockArea => 'Lock the area';
+
+  @override
+  String get tooltipUnlockArea => 'Unlock the area';
+
+  @override
+  String areaLockSummary(int done, int total) {
+    return '$done of $total locked';
+  }
+
+  @override
+  String areaUnlockSummary(int done, int total) {
+    return '$done of $total unlocked';
+  }
+
+  @override
+  String areaDoorLine(String doorId, String detail) {
+    return '$doorId: $detail';
+  }
+
+  @override
+  String get areaCouldNotLockOpen => 'Could not lock: the door is open';
+
+  @override
+  String get areaDialogClose => 'OK';
+
+  @override
+  String areaNoDoors(String areaId) {
+    return '$areaId: this area has no doors.';
+  }
+
+  @override
+  String areaActionError(String areaId) {
+    return '$areaId: the action could not be sent. Check the connection to the server.';
+  }
 }

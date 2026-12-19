@@ -117,4 +117,42 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get sectionSpaces => 'Espais';
+
+  @override
+  String get tooltipLockArea => 'Bloqueja l\'àrea';
+
+  @override
+  String get tooltipUnlockArea => 'Desbloqueja l\'àrea';
+
+  @override
+  String areaLockSummary(int done, int total) {
+    return '$done de $total bloquejades';
+  }
+
+  @override
+  String areaUnlockSummary(int done, int total) {
+    return '$done de $total desbloquejades';
+  }
+
+  @override
+  String areaDoorLine(String doorId, String detail) {
+    return '$doorId: $detail';
+  }
+
+  @override
+  String get areaCouldNotLockOpen =>
+      'No s\'ha pogut bloquejar: la porta és oberta';
+
+  @override
+  String get areaDialogClose => 'D\'acord';
+
+  @override
+  String areaNoDoors(String areaId) {
+    return '$areaId: aquesta àrea no té portes.';
+  }
+
+  @override
+  String areaActionError(String areaId) {
+    return '$areaId: no s\'ha pogut enviar l\'acció. Comprova la connexió amb el servidor.';
+  }
 }

@@ -9,6 +9,7 @@ import '../../widgets/door_state_badge.dart';
 import '../../widgets/error_message.dart';
 import '../../widgets/language_selector.dart';
 import '../../widgets/navigate_home.dart';
+import '../areas/area_actions.dart';
 import 'door_actions.dart';
 
 class ScreenSpace extends StatefulWidget {
@@ -31,6 +32,9 @@ class _ScreenSpaceState extends State<ScreenSpace> {
   // Porta amb una acció en curs. Viu aquí i no al Future perquè el
   // FutureBuilder es reconstrueix a cada refresc i perdria l'indicador.
   String? _busyDoorId;
+  // Àrea (aquest espai) amb una acció en curs; comparteix el bloqueig amb
+  // _busyDoorId: només hi pot haver una acció per pantalla.
+  String? _busyAreaId;
   late final Timer _timer;
 
   @override
@@ -63,13 +67,15 @@ class _ScreenSpaceState extends State<ScreenSpace> {
     futureTree.ignore();
   }
 
+  bool get _busy => _busyDoorId != null || _busyAreaId != null;
+
   // Mentre hi ha una acció en curs no es refresca res: en acabar es torna a
   // demanar l'espai.
   // mounted evita el setState d'una ruta que Home ja ha tret de la pila. Si
   // l'anterior petició encara no ha respost (servidor lent) no se'n llança cap
   // altra: una resposta endarrerida podria tapar dades més noves.
   void _refresh() {
-    if (mounted && !_loading && _busyDoorId == null) setState(_load);
+    if (mounted && !_loading && !_busy) setState(_load);
   }
 
   // Només es refresca la pantalla que es veu.
@@ -88,7 +94,7 @@ class _ScreenSpaceState extends State<ScreenSpace> {
         if (tree != null) {
           final Area root = tree.root;
           return Scaffold(
-            appBar: _buildAppBar(root.id),
+            appBar: _buildAppBar(root.id, areaId: widget.id),
             body: Column(
               children: <Widget>[
                 if (snapshot.hasError) const ErrorBanner(),
@@ -123,12 +129,19 @@ class _ScreenSpaceState extends State<ScreenSpace> {
     );
   }
 
-  AppBar _buildAppBar(String title) {
+  // areaId només es passa quan l'espai ja és carregat: si no, no hi ha botons.
+  AppBar _buildAppBar(String title, {String? areaId}) {
     return AppBar(
       backgroundColor: Theme.of(context).colorScheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       title: Text(title),
       actions: <Widget>[
+        if (areaId != null)
+          AreaActions(
+            inProgress: _busyAreaId == areaId,
+            busy: _busy,
+            onAction: (String action) => _actArea(areaId, action),
+          ),
         const LanguageSelector(),
         IconButton(
           icon: const Icon(Icons.home),
@@ -140,7 +153,7 @@ class _ScreenSpaceState extends State<ScreenSpace> {
   }
 
   Future<void> _act(Door door, String action) async {
-    if (_busyDoorId != null) return;
+    if (_busy) return;
     final AppLocalizations texts = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     setState(() => _busyDoorId = door.id);
@@ -170,6 +183,35 @@ class _ScreenSpaceState extends State<ScreenSpace> {
       _load();
     });
     messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _actArea(String areaId, String action) async {
+    if (_busy) return;
+    final AppLocalizations texts = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    setState(() => _busyAreaId = areaId);
+    AreaOutcome? outcome;
+    String? message;
+    try {
+      final AreaResult result = await sendArea(areaId, action);
+      if (result.doors.isEmpty) {
+        message = texts.areaNoDoors(areaId);
+      } else {
+        outcome = summarizeArea(texts, result);
+      }
+    } catch (_) {
+      message = texts.areaActionError(areaId);
+    }
+    if (!mounted) return;
+    setState(() {
+      _busyAreaId = null;
+      _load();
+    });
+    if (outcome != null) {
+      await showAreaOutcome(context, messenger, outcome);
+    } else if (message != null) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   Widget _buildRow(Door door) {
@@ -203,7 +245,7 @@ class _ScreenSpaceState extends State<ScreenSpace> {
           else
             DoorActions(
               door: door,
-              busy: _busyDoorId != null,
+              busy: _busy,
               onAction: (String action) => _act(door, action),
             ),
         ],

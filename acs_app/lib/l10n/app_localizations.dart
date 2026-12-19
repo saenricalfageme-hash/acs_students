@@ -280,6 +280,60 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Espais'**
   String get sectionSpaces;
+
+  /// Tooltip del botó que bloqueja totes les portes d'una àrea.
+  ///
+  /// In ca, this message translates to:
+  /// **'Bloqueja l\'àrea'**
+  String get tooltipLockArea;
+
+  /// Tooltip del botó que desbloqueja totes les portes d'una àrea.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desbloqueja l\'àrea'**
+  String get tooltipUnlockArea;
+
+  /// Resum d'un bloqueig d'àrea: portes que han quedat locked sobre el total.
+  ///
+  /// In ca, this message translates to:
+  /// **'{done} de {total} bloquejades'**
+  String areaLockSummary(int done, int total);
+
+  /// Resum d'un desbloqueig d'àrea: portes que han quedat unlocked sobre el total.
+  ///
+  /// In ca, this message translates to:
+  /// **'{done} de {total} desbloquejades'**
+  String areaUnlockSummary(int done, int total);
+
+  /// Línia d'una porta que ha fallat al diàleg del resum d'àrea.
+  ///
+  /// In ca, this message translates to:
+  /// **'{doorId}: {detail}'**
+  String areaDoorLine(String doorId, String detail);
+
+  /// Porta que no s'ha bloquejat perquè és oberta i el servidor no dona cap motiu.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut bloquejar: la porta és oberta'**
+  String get areaCouldNotLockOpen;
+
+  /// Botó que tanca el diàleg del resum d'àrea.
+  ///
+  /// In ca, this message translates to:
+  /// **'D\'acord'**
+  String get areaDialogClose;
+
+  /// Missatge quan l'àrea no té cap porta.
+  ///
+  /// In ca, this message translates to:
+  /// **'{areaId}: aquesta àrea no té portes.'**
+  String areaNoDoors(String areaId);
+
+  /// Error de xarxa en enviar una acció d'àrea.
+  ///
+  /// In ca, this message translates to:
+  /// **'{areaId}: no s\'ha pogut enviar l\'acció. Comprova la connexió amb el servidor.'**
+  String areaActionError(String areaId);
 }
 
 class _AppLocalizationsDelegate

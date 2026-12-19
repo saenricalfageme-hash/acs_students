@@ -51,6 +51,12 @@ class FakeServer {
   Duration readerDelay = Duration.zero;
   int readerStatus = 200;
   bool readerDown = false;
+  // Peticions area, amb els mateixos controls que reader.
+  final List<Uri> areaRequests = <Uri>[];
+  String areaBody = '{"action":"lock","areaId":"hall","requestsDoors":[]}';
+  Duration areaDelay = Duration.zero;
+  int areaStatus = 200;
+  bool areaDown = false;
 
   late final MockClient client = MockClient((http.Request req) async {
     if (req.url.path == '/reader') {
@@ -61,6 +67,15 @@ class FakeServer {
       if (readerDown) throw http.ClientException('caiguda', req.url);
       if (readerStatus != 200) return http.Response('', readerStatus);
       return http.Response(readerBody, 200);
+    }
+    if (req.url.path == '/area') {
+      areaRequests.add(req.url);
+      if (areaDelay > Duration.zero) {
+        await Future<void>.delayed(areaDelay);
+      }
+      if (areaDown) throw http.ClientException('caiguda', req.url);
+      if (areaStatus != 200) return http.Response('', areaStatus);
+      return http.Response(areaBody, 200);
     }
     requested.add(req.url.query);
     // El servidor real decideix la resposta en rebre la petició, no quan
@@ -863,28 +878,28 @@ void main() {
         );
         expect(
           find.descendant(
-            of: find.byType(IconButton),
+            of: find.byTooltip('Lock'),
             matching: find.byIcon(Icons.lock),
           ),
           findsOneWidget,
         );
         expect(
           find.descendant(
-            of: find.byType(IconButton),
+            of: find.byTooltip('Unlock'),
             matching: find.byIcon(Icons.lock_open),
           ),
           findsOneWidget,
         );
         expect(
           find.descendant(
-            of: find.byType(IconButton),
+            of: find.byTooltip('Open'),
             matching: find.byIcon(Icons.meeting_room_outlined),
           ),
           findsOneWidget,
         );
         expect(
           find.descendant(
-            of: find.byType(IconButton),
+            of: find.byTooltip('Close'),
             matching: find.byIcon(Icons.door_front_door_outlined),
           ),
           findsOneWidget,
@@ -1263,5 +1278,614 @@ void main() {
         expect(find.textContaining('No s\'ha pogut connectar'), findsOneWidget);
       });
     });
+  });
+
+  group('Història 4.1: bloquejar o desbloquejar una àrea', () {
+    String doorReply(
+      String id,
+      String state,
+      bool closed, {
+      bool authorized = true,
+      List<String> reasons = const <String>[],
+    }) =>
+        '{"authorized":$authorized,"action":"lock","doorId":"$id",'
+        '"closed":$closed,"state":"$state","reasons":'
+        '[${reasons.map((String r) => '"$r"').join(',')}]}';
+
+    String areaReply(String action, String areaId, List<String> doors) =>
+        '{"action":"$action","areaId":"$areaId",'
+        '"requestsDoors":[${doors.join(',')}]}';
+
+    String doorsOf(int n, String state) => List<String>.generate(
+      n,
+      (int i) => doorReply('D${i + 1}', state, true),
+    ).join(',');
+
+    Future<void> leave(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 16));
+    }
+
+    Future<void> openGroundFloor(WidgetTester tester) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ground_floor'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openHall(WidgetTester tester) async {
+      await openGroundFloor(tester);
+      await tester.tap(find.text('hall'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('E04-REQ-01: cada fila té els dos cadenats, sense text', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        // building té cinc fills i la barra els mateixos botons: sis parelles.
+        expect(find.byTooltip("Bloqueja l'àrea"), findsNWidgets(6));
+        expect(find.byTooltip("Desbloqueja l'àrea"), findsNWidgets(6));
+        final Finder row = find.ancestor(
+          of: find.text('stairs'),
+          matching: find.byType(ListTile),
+        );
+        expect(
+          find.descendant(of: row, matching: find.byIcon(Icons.lock)),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: row, matching: find.byIcon(Icons.lock_open)),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(IconButton),
+            matching: find.byType(Text),
+          ),
+          findsNothing,
+        );
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-02: botons a la barra de ROOT, partició i espai', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        Finder inBar(String t) => find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byTooltip(t),
+        );
+        expect(inBar("Bloqueja l'àrea"), findsOneWidget);
+        expect(inBar("Desbloqueja l'àrea"), findsOneWidget);
+        await tester.tap(find.text('ground_floor'));
+        await tester.pumpAndSettle();
+        expect(inBar("Bloqueja l'àrea"), findsOneWidget);
+        expect(inBar("Desbloqueja l'àrea"), findsOneWidget);
+        await tester.tap(find.text('hall'));
+        await tester.pumpAndSettle();
+        expect(inBar("Bloqueja l'àrea"), findsOneWidget);
+        expect(inBar("Desbloqueja l'àrea"), findsOneWidget);
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-03: tooltips en ca, es i en', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        for (final (Locale l, String lock, String unlock)
+            in <(Locale, String, String)>[
+              (const Locale('ca'), "Bloqueja l'àrea", "Desbloqueja l'àrea"),
+              (const Locale('es'), 'Bloquear el área', 'Desbloquear el área'),
+              (const Locale('en'), 'Lock the area', 'Unlock the area'),
+            ]) {
+          await pumpApp(tester, systemLocale: l);
+          await tester.pumpAndSettle();
+          expect(find.byTooltip(lock), findsWidgets);
+          expect(find.byTooltip(unlock), findsWidgets);
+          await leave(tester);
+        }
+      });
+    });
+
+    testWidgets('E04-REQ-04: petició area des d\'una fila', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.areaBody = areaReply('lock', 'ground_floor', <String>[
+        doorsOf(3, 'locked'),
+      ]);
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        final Finder row = find.ancestor(
+          of: find.text('ground_floor'),
+          matching: find.byType(ListTile),
+        );
+        await tester.tap(
+          find.descendant(of: row, matching: find.byTooltip("Bloqueja l'àrea")),
+        );
+        await tester.pumpAndSettle();
+        expect(server.areaRequests, hasLength(1));
+        final Uri u = server.areaRequests.single;
+        expect(u.path, '/area');
+        expect(u.queryParameters['credential'], '11343');
+        expect(u.queryParameters['action'], 'lock');
+        expect(u.queryParameters['areaId'], 'ground_floor');
+        expect(
+          u.queryParameters['datetime'],
+          matches(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'),
+        );
+        await leave(tester);
+      });
+    });
+
+    test('E04-REQ-04: sendArea envia l\'hora rebuda', () async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await sendArea(
+          'ground_floor',
+          'lock',
+          now: DateTime(2026, 12, 9, 15, 5),
+        );
+        expect(
+          server.areaRequests.single.toString(),
+          'http://localhost:8080/area?credential=11343&action=lock'
+          '&datetime=2026-12-09T15:05&areaId=ground_floor',
+        );
+      });
+    });
+
+    testWidgets('E04-REQ-05: indicador, botons desactivats i refresc aturat', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.areaDelay = const Duration(seconds: 8);
+      server.areaBody = areaReply('lock', 'hall', <String>[
+        doorsOf(2, 'locked'),
+      ]);
+      await withServer(server, () async {
+        await openHall(tester);
+        final int before = server.requested.length;
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byTooltip("Bloqueja l'àrea"),
+          ),
+        );
+        await tester.pump();
+        // L'indicador ocupa el lloc dels botons d'àrea.
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(find.byTooltip("Bloqueja l'àrea"), findsNothing);
+        // Les portes D3 i D4 conserven els botons, desactivats.
+        int disabled = 0;
+        for (final Element e in find.byType(IconButton).evaluate()) {
+          final IconButton b = e.widget as IconButton;
+          if (<String>['Obre', 'Bloqueja'].contains(b.tooltip)) {
+            expect(b.onPressed, isNull);
+            disabled++;
+          }
+        }
+        expect(disabled, 4);
+        await tester.pump(const Duration(seconds: 6));
+        expect(server.requested.length, before);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpAndSettle();
+        // E04-REQ-12: nou get_children en acabar.
+        expect(server.requested.length, before + 1);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-05: a una partició els botons de les files es '
+        'desactiven', (WidgetTester tester) async {
+      final FakeServer server = FakeServer();
+      server.areaDelay = const Duration(seconds: 3);
+      server.areaBody = areaReply('unlock', 'ground_floor', <String>[
+        doorsOf(1, 'unlocked'),
+      ]);
+      await withServer(server, () async {
+        await openGroundFloor(tester);
+        await tester.tap(find.byTooltip("Desbloqueja l'àrea").first);
+        await tester.pump();
+        for (final Element e in find.byType(IconButton).evaluate()) {
+          final IconButton b = e.widget as IconButton;
+          if (b.tooltip == "Bloqueja l'àrea" ||
+              b.tooltip == "Desbloqueja l'àrea") {
+            expect(b.onPressed, isNull);
+          }
+        }
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-06: tot fet, SnackBar «3 de 3 bloquejades»', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.areaBody = areaReply('lock', 'hall', <String>[
+        doorsOf(3, 'locked'),
+      ]);
+      await withServer(server, () async {
+        await openHall(tester);
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        expect(find.text('3 de 3 bloquejades'), findsOneWidget);
+        expect(find.byType(AlertDialog), findsNothing);
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-06: unlock tot fet', (WidgetTester tester) async {
+      final FakeServer server = FakeServer();
+      server.areaBody = areaReply('unlock', 'hall', <String>[
+        doorsOf(2, 'unlocked'),
+      ]);
+      await withServer(server, () async {
+        await openHall(tester);
+        await tester.tap(find.byTooltip("Desbloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        expect(find.text('2 de 2 desbloquejades'), findsOneWidget);
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-06: authorized enganyós no compta', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.areaBody = areaReply('lock', 'hall', <String>[
+        doorReply('D3', 'unlocked', false),
+      ]);
+      await withServer(server, () async {
+        await openHall(tester);
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        expect(find.text('0 de 1 bloquejades'), findsOneWidget);
+        expect(find.byType(AlertDialog), findsOneWidget);
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-08: a mitges, diàleg amb la porta oberta', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.areaBody = areaReply('lock', 'ground_floor', <String>[
+        doorReply('D1', 'locked', true),
+        doorReply('D2', 'locked', true),
+        doorReply('D3', 'unlocked', false),
+        doorReply('D4', 'locked', true),
+        doorReply('D5', 'locked', true),
+      ]);
+      await withServer(server, () async {
+        await openGroundFloor(tester);
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        expect(find.text('4 de 5 bloquejades'), findsOneWidget);
+        expect(
+          find.text("D3: No s'ha pogut bloquejar: la porta és oberta"),
+          findsOneWidget,
+        );
+        expect(find.text('D1: Bloquejada, Tancada'), findsNothing);
+        await tester.tap(find.text("D'acord"));
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-08: cap feta, les cinc al diàleg', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.areaBody = areaReply('lock', 'ground_floor', <String>[
+        for (int i = 1; i <= 5; i++) doorReply('D$i', 'unlocked', false),
+      ]);
+      await withServer(server, () async {
+        await openGroundFloor(tester);
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        expect(find.text('0 de 5 bloquejades'), findsOneWidget);
+        for (int i = 1; i <= 5; i++) {
+          expect(find.textContaining('D$i: No s'), findsOneWidget);
+        }
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-09: sense motiu, tancada o unlock: estat i obertura', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.areaBody = areaReply('lock', 'hall', <String>[
+        doorReply('D3', 'unlocked_shortly', true),
+      ]);
+      await withServer(server, () async {
+        await openHall(tester);
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('D3: Desbloquejada uns segons, Tancada'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text("D'acord"));
+        await tester.pumpAndSettle();
+        server.areaBody = areaReply('unlock', 'hall', <String>[
+          doorReply('D3', 'locked', false),
+        ]);
+        await tester.tap(find.byTooltip("Desbloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        expect(find.text('0 de 1 desbloquejades'), findsOneWidget);
+        expect(find.text('D3: Bloquejada, Oberta'), findsOneWidget);
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-09: text de porta oberta en es i en', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.areaBody = areaReply('lock', 'hall', <String>[
+        doorReply('D3', 'unlocked', false),
+      ]);
+      await withServer(server, () async {
+        for (final (Locale l, String tip, String text)
+            in <(Locale, String, String)>[
+              (
+                const Locale('es'),
+                'Bloquear el área',
+                'No se ha podido bloquear: la puerta está abierta',
+              ),
+              (
+                const Locale('en'),
+                'Lock the area',
+                'Could not lock: the door is open',
+              ),
+            ]) {
+          await pumpApp(tester, systemLocale: l);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('ground_floor'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('hall'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byTooltip(tip).first);
+          await tester.pumpAndSettle();
+          expect(find.text('D3: $text'), findsOneWidget);
+          await leave(tester);
+        }
+      });
+    });
+
+    testWidgets('E04-REQ-09: motius coneguts i desconeguts, un per línia', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.areaBody = areaReply('lock', 'hall', <String>[
+        doorReply(
+          'D3',
+          'unlocked',
+          true,
+          authorized: false,
+          reasons: <String>[
+            "user doesn't exists",
+            'User Ana has no group assigned',
+            'Not allowed action lock for group blank',
+            'Current date or time is not in Schedule for group employees',
+            'User group employees is not authorized for this space',
+            'Door jammed',
+          ],
+        ),
+      ]);
+      await withServer(server, () async {
+        await openHall(tester);
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        for (final String t in <String>[
+          "D3: L'usuari no existeix",
+          "D3: L'usuari Ana no té cap grup assignat",
+          "D3: L'acció lock no està permesa per al grup blank",
+          "D3: Ara no és dins l'horari del grup employees",
+          'D3: El grup employees no té accés a aquest espai',
+          'D3: Door jammed',
+        ]) {
+          expect(find.text(t), findsOneWidget, reason: t);
+        }
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-10: àrea sense portes', (WidgetTester tester) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await openHall(tester);
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        expect(find.text('hall: aquesta àrea no té portes.'), findsOneWidget);
+        expect(find.byType(AlertDialog), findsNothing);
+        await leave(tester);
+      });
+    });
+
+    for (final String kind in <String>['500', 'caiguda', 'timeout']) {
+      testWidgets('E04-REQ-11 / INV-7: error de xarxa ($kind)', (
+        WidgetTester tester,
+      ) async {
+        final FakeServer server = FakeServer();
+        await withServer(server, () async {
+          await openHall(tester);
+          if (kind == '500') server.areaStatus = 500;
+          if (kind == 'caiguda') server.areaDown = true;
+          if (kind == 'timeout') {
+            server.areaDelay = const Duration(seconds: 20);
+          }
+          await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 16));
+          await tester.pumpAndSettle();
+          expect(find.textContaining("no s'ha pogut enviar"), findsOneWidget);
+          expect(find.text('D3'), findsOneWidget);
+          expect(find.byTooltip("Bloqueja l'àrea"), findsWidgets);
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+          await tester.pump(const Duration(seconds: 6));
+          await leave(tester);
+        });
+      });
+    }
+
+    testWidgets('E04-REQ-13: una línia de log per petició area', (
+      WidgetTester tester,
+    ) async {
+      final List<String> lines = <String>[];
+      void listener(LogEvent e) => lines.add(e.message.toString());
+      Logger.addLogListener(listener);
+      addTearDown(() => Logger.removeLogListener(listener));
+      final FakeServer server = FakeServer();
+      server.areaBody = areaReply('lock', 'hall', <String>[
+        doorsOf(1, 'locked'),
+      ]);
+      await withServer(server, () async {
+        await openHall(tester);
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        server.areaStatus = 500;
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        final List<String> timed = lines
+            .where(
+              (String l) => RegExp(r'^area hall lock \d+ ms -> ').hasMatch(l),
+            )
+            .toList();
+        expect(timed, hasLength(2));
+        expect(timed.any((String l) => l.endsWith('-> 200')), isTrue);
+        expect(timed.any((String l) => l.endsWith('-> 500')), isTrue);
+        await leave(tester);
+      });
+    });
+
+    int gfRequests(FakeServer server) =>
+        server.requested.where((String q) => q == 'ground_floor').length;
+
+    testWidgets('E04-REQ-05: partició, cap refresc periòdic durant l\'acció', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.areaDelay = const Duration(seconds: 8);
+      server.areaBody = areaReply('lock', 'ground_floor', <String>[
+        doorsOf(2, 'locked'),
+      ]);
+      await withServer(server, () async {
+        await openGroundFloor(tester);
+        final int before = gfRequests(server);
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 6));
+        expect(gfRequests(server), before);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpAndSettle();
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-05: partició, tornar enrere no refresca durant '
+        'l\'acció', (WidgetTester tester) async {
+      final FakeServer server = FakeServer();
+      server.areaDelay = const Duration(seconds: 3);
+      server.areaBody = areaReply('lock', 'ground_floor', <String>[
+        doorsOf(2, 'locked'),
+      ]);
+      await withServer(server, () async {
+        await openGroundFloor(tester);
+        final int before = gfRequests(server);
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pump();
+        await tester.tap(find.text('room1'));
+        await tester.pumpAndSettle(const Duration(milliseconds: 100));
+        await tester.tap(find.byType(BackButton));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(gfRequests(server), before);
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-12: partició, nou get_children en respondre', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      server.areaBody = areaReply('lock', 'ground_floor', <String>[
+        doorsOf(2, 'locked'),
+      ]);
+      await withServer(server, () async {
+        await openGroundFloor(tester);
+        final int before = gfRequests(server);
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        expect(gfRequests(server), before + 1);
+        await leave(tester);
+      });
+    });
+
+    testWidgets('E04-REQ-10: partició, àrea sense portes', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await openGroundFloor(tester);
+        await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+        await tester.pumpAndSettle();
+        expect(find.text('room1: aquesta àrea no té portes.'), findsOneWidget);
+        expect(find.byType(AlertDialog), findsNothing);
+        await leave(tester);
+      });
+    });
+
+    for (final String kind in <String>['500', 'caiguda']) {
+      testWidgets('E04-REQ-11: partició, error de xarxa ($kind)', (
+        WidgetTester tester,
+      ) async {
+        final FakeServer server = FakeServer();
+        await withServer(server, () async {
+          await openGroundFloor(tester);
+          if (kind == '500') server.areaStatus = 500;
+          if (kind == 'caiguda') server.areaDown = true;
+          await tester.tap(find.byTooltip("Bloqueja l'àrea").first);
+          await tester.pumpAndSettle();
+          expect(find.textContaining("no s'ha pogut enviar"), findsOneWidget);
+          expect(find.text('room1'), findsOneWidget);
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+          final IconButton b = tester.widget<IconButton>(
+            find
+                .byType(IconButton)
+                .evaluate()
+                .map((Element e) => find.byWidget(e.widget))
+                .firstWhere(
+                  (Finder f) =>
+                      (tester.widget<IconButton>(f)).tooltip ==
+                      "Bloqueja l'àrea",
+                ),
+          );
+          expect(b.onPressed, isNotNull);
+          await leave(tester);
+        });
+      });
+    }
   });
 }

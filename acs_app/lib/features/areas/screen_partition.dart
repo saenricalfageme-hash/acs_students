@@ -9,6 +9,7 @@ import '../../widgets/error_message.dart';
 import '../../widgets/language_selector.dart';
 import '../../widgets/navigate_home.dart';
 import '../doors/screen_space.dart';
+import 'area_actions.dart';
 
 class ScreenPartition extends StatefulWidget {
   final String id;
@@ -24,6 +25,12 @@ class _ScreenPartitionState extends State<ScreenPartition> {
   // Última resposta bona: si un refresc falla, es continua mostrant.
   Tree? _lastTree;
   bool _loading = false;
+  // Cada càrrega té un número: només l'última pot escriure _lastTree, perquè
+  // un refresc endarrerit no tapi l'estat posterior a una acció.
+  int _loadGeneration = 0;
+  // Àrea amb una acció en curs. Viu aquí i no al Future perquè el
+  // FutureBuilder es reconstrueix a cada refresc i perdria l'indicador.
+  String? _busyAreaId;
   late final Timer _timer;
 
   @override
@@ -41,20 +48,28 @@ class _ScreenPartitionState extends State<ScreenPartition> {
 
   void _load() {
     _loading = true;
+    final int generation = ++_loadGeneration;
     futureTree = getTree(widget.id)
-        .then((Tree t) => _lastTree = t)
-        .whenComplete(() => _loading = false);
+        .then((Tree t) {
+          if (generation == _loadGeneration) _lastTree = t;
+          return t;
+        })
+        .whenComplete(() {
+          if (generation == _loadGeneration) _loading = false;
+        });
     // Un refresc pot fallar abans que el FutureBuilder s'hi subscrigui (al
     // frame següent) i l'error sortiria com a no gestionat. getTree ja el
     // registra i el FutureBuilder el rep igualment.
     futureTree.ignore();
   }
 
+  // Mentre hi ha una acció en curs no es refresca res: en acabar es torna a
+  // demanar l'àrea.
   // mounted evita el setState d'una ruta que Home ja ha tret de la pila. Si
   // l'anterior petició encara no ha respost (servidor lent) no se'n llança cap
   // altra: una resposta endarrerida podria tapar dades més noves.
   void _refresh() {
-    if (mounted && !_loading) setState(_load);
+    if (mounted && !_loading && _busyAreaId == null) setState(_load);
   }
 
   // Només es refresca la pantalla que es veu.
@@ -73,7 +88,7 @@ class _ScreenPartitionState extends State<ScreenPartition> {
         if (tree != null) {
           final Area root = tree.root;
           return Scaffold(
-            appBar: _buildAppBar(root.id),
+            appBar: _buildAppBar(root.id, areaId: widget.id),
             body: Column(
               children: <Widget>[
                 if (snapshot.hasError) const ErrorBanner(),
@@ -105,12 +120,14 @@ class _ScreenPartitionState extends State<ScreenPartition> {
   String get _loadingTitle =>
       widget.id == 'ROOT' ? AppLocalizations.of(context).appTitle : widget.id;
 
-  AppBar _buildAppBar(String title) {
+  // areaId només es passa quan l'àrea ja és carregada: si no, no hi ha botons.
+  AppBar _buildAppBar(String title, {String? areaId}) {
     return AppBar(
       backgroundColor: Theme.of(context).colorScheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       title: Text(title),
       actions: <Widget>[
+        if (areaId != null) _buildAreaActions(areaId),
         const LanguageSelector(),
         IconButton(
           icon: const Icon(Icons.home),
@@ -119,6 +136,43 @@ class _ScreenPartitionState extends State<ScreenPartition> {
         ),
       ],
     );
+  }
+
+  Widget _buildAreaActions(String areaId) {
+    return AreaActions(
+      inProgress: _busyAreaId == areaId,
+      busy: _busyAreaId != null,
+      onAction: (String action) => _act(areaId, action),
+    );
+  }
+
+  Future<void> _act(String areaId, String action) async {
+    if (_busyAreaId != null) return;
+    final AppLocalizations texts = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    setState(() => _busyAreaId = areaId);
+    AreaOutcome? outcome;
+    String? message;
+    try {
+      final AreaResult result = await sendArea(areaId, action);
+      if (result.doors.isEmpty) {
+        message = texts.areaNoDoors(areaId);
+      } else {
+        outcome = summarizeArea(texts, result);
+      }
+    } catch (_) {
+      message = texts.areaActionError(areaId);
+    }
+    if (!mounted) return;
+    setState(() {
+      _busyAreaId = null;
+      _load();
+    });
+    if (outcome != null) {
+      await showAreaOutcome(context, messenger, outcome);
+    } else if (message != null) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   // Plantes (particions) abans que Espais, cadascuna en l'ordre del servidor.
@@ -156,12 +210,14 @@ class _ScreenPartitionState extends State<ScreenPartition> {
       return ListTile(
         leading: const Icon(Icons.layers),
         title: Text(area.id),
+        trailing: _buildAreaActions(area.id),
         onTap: () => _navigateDownPartition(area.id),
       );
     } else {
       return ListTile(
         leading: const Icon(Icons.meeting_room),
         title: Text(area.id),
+        trailing: _buildAreaActions(area.id),
         onTap: () => _navigateDownSpace(area.id),
       );
     }

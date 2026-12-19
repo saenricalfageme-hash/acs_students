@@ -174,5 +174,75 @@
   "sectionSpaces": "Espais",
   "@sectionSpaces": {
     "description": "Capçalera de la secció d'espais a la llista d'àrees."
+  },
+  "tooltipLockArea": "Bloqueja l'àrea",
+  "@tooltipLockArea": {
+    "description": "Tooltip del botó que bloqueja totes les portes d'una àrea."
+  },
+  "tooltipUnlockArea": "Desbloqueja l'àrea",
+  "@tooltipUnlockArea": {
+    "description": "Tooltip del botó que desbloqueja totes les portes d'una àrea."
+  },
+  "areaLockSummary": "{done} de {total} bloquejades",
+  "@areaLockSummary": {
+    "description": "Resum d'un bloqueig d'àrea: portes que han quedat locked sobre el total.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "areaUnlockSummary": "{done} de {total} desbloquejades",
+  "@areaUnlockSummary": {
+    "description": "Resum d'un desbloqueig d'àrea: portes que han quedat unlocked sobre el total.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "areaDoorLine": "{doorId}: {detail}",
+  "@areaDoorLine": {
+    "description": "Línia d'una porta que ha fallat al diàleg del resum d'àrea.",
+    "placeholders": {
+      "doorId": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "areaCouldNotLockOpen": "No s'ha pogut bloquejar: la porta és oberta",
+  "@areaCouldNotLockOpen": {
+    "description": "Porta que no s'ha bloquejat perquè és oberta i el servidor no dona cap motiu."
+  },
+  "areaDialogClose": "D'acord",
+  "@areaDialogClose": {
+    "description": "Botó que tanca el diàleg del resum d'àrea."
+  },
+  "areaNoDoors": "{areaId}: aquesta àrea no té portes.",
+  "@areaNoDoors": {
+    "description": "Missatge quan l'àrea no té cap porta.",
+    "placeholders": {
+      "areaId": {
+        "type": "String"
+      }
+    }
+  },
+  "areaActionError": "{areaId}: no s'ha pogut enviar l'acció. Comprova la connexió amb el servidor.",
+  "@areaActionError": {
+    "description": "Error de xarxa en enviar una acció d'àrea.",
+    "placeholders": {
+      "areaId": {
+        "type": "String"
+      }
+    }
   }
 }

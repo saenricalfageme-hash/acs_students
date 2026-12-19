@@ -29,5 +29,14 @@
   "reasonOutsideSchedule": "It is currently outside the schedule of group {group}",
   "reasonSpaceNotAllowed": "Group {group} has no access to this space",
   "sectionFloors": "Floors",
-  "sectionSpaces": "Spaces"
+  "sectionSpaces": "Spaces",
+  "tooltipLockArea": "Lock the area",
+  "tooltipUnlockArea": "Unlock the area",
+  "areaLockSummary": "{done} of {total} locked",
+  "areaUnlockSummary": "{done} of {total} unlocked",
+  "areaDoorLine": "{doorId}: {detail}",
+  "areaCouldNotLockOpen": "Could not lock: the door is open",
+  "areaDialogClose": "OK",
+  "areaNoDoors": "{areaId}: this area has no doors.",
+  "areaActionError": "{areaId}: the action could not be sent. Check the connection to the server."
 }
