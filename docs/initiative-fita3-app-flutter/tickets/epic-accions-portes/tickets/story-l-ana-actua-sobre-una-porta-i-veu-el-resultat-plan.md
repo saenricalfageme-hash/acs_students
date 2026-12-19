@@ -3,7 +3,7 @@ title: "L'Ana actua sobre una porta i veu el resultat"
 type: feature
 ticket: '1'
 created: '2026-12-19'
-status: in-review
+status: done
 baseline_revision: '8d6dd58b21006a13039589ea5686a69825031cbf'
 route: full
 route_source: auto
