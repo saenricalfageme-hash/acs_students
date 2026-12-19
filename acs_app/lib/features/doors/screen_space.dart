@@ -233,23 +233,22 @@ class _ScreenSpaceState extends State<ScreenSpace> {
               DoorClosedBadge(closed: door.closed),
             ],
           ),
-          if (_busyDoorId == door.id)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8.0),
+        ],
+      ),
+      trailing: _busyDoorId == door.id
+          ? const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12.0),
               child: SizedBox(
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(strokeWidth: 3),
               ),
             )
-          else
-            DoorActions(
+          : DoorActions(
               door: door,
               busy: _busy,
               onAction: (String action) => _act(door, action),
             ),
-        ],
-      ),
     );
   }
 }
