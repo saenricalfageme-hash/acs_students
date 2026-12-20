@@ -192,7 +192,21 @@ class _ScreenPartitionState extends State<ScreenPartition> {
     );
   }
 
+  // Sense estructura o sense portes encara no se sap si l'àrea en té: els
+  // botons es mantenen. Amb dades carregades i cap porta, l'acció no faria res.
+  bool _hasNoDoors(String areaId) {
+    final BuildingIndex? index = _index;
+    final List<Door>? doors = _lastDoors;
+    if (index == null || doors == null) return false;
+    // L'índex coneix l'arrel pel seu nom real, no per l'id ROOT de la petició.
+    final String key = areaId == 'ROOT'
+        ? (_lastTree?.root.id ?? areaId)
+        : areaId;
+    return summarizeAreaDoors(index.spacesOf(key), doors).total == 0;
+  }
+
   Widget _buildAreaActions(String areaId) {
+    if (_hasNoDoors(areaId)) return const SizedBox.shrink();
     return AreaActions(
       inProgress: _busyAreaId == areaId,
       busy: _busyAreaId != null,
@@ -258,7 +272,8 @@ class _ScreenPartitionState extends State<ScreenPartition> {
     );
   }
 
-  // Sense estructura o sense portes encara, la fila no mostra indicador.
+  // Sense estructura o sense portes encara, la fila no mostra indicador. Si
+  // l'àrea no té portes, actions ja és buit (_hasNoDoors).
   Widget _buildTrailing(String areaId) {
     final BuildingIndex? index = _index;
     final List<Door>? doors = _lastDoors;

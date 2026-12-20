@@ -99,7 +99,11 @@ class _ScreenSpaceState extends State<ScreenSpace> {
         if (tree != null) {
           final Area root = tree.root;
           return Scaffold(
-            appBar: _buildAppBar(root.id, areaId: widget.id),
+            // Un espai sense portes d'accés no mostra botons: no farien res.
+            appBar: _buildAppBar(
+              root.id,
+              areaId: root.children.isEmpty ? null : widget.id,
+            ),
             body: Column(
               children: <Widget>[
                 if (snapshot.hasError) const ErrorBanner(),
@@ -136,7 +140,8 @@ class _ScreenSpaceState extends State<ScreenSpace> {
     );
   }
 
-  // areaId només es passa quan l'espai ja és carregat: si no, no hi ha botons.
+  // areaId només es passa quan l'espai ja és carregat i té portes: si no, no
+  // hi ha botons.
   AppBar _buildAppBar(String title, {String? areaId}) {
     return AppBar(
       backgroundColor: Theme.of(context).colorScheme.primary,
