@@ -288,5 +288,21 @@
   "noProppedDoors": "Cap porta oberta massa estona",
   "@noProppedDoors": {
     "description": "Missatge quan cap porta és propped."
+  },
+  "loginTitle": "Iniciar sessió",
+  "@loginTitle": {
+    "description": "Títol de la pantalla d'inici de sessió."
+  },
+  "loginPrompt": "Selecciona un usuari",
+  "@loginPrompt": {
+    "description": "Text que demana triar un usuari."
+  },
+  "tooltipUnlockShortly": "Desbloqueja uns segons",
+  "@tooltipUnlockShortly": {
+    "description": "Tooltip del botó que desbloqueja una porta uns segons."
+  },
+  "userSelectorTooltip": "Canvia d'usuari",
+  "@userSelectorTooltip": {
+    "description": "Tooltip del nom de l'usuari actual a la barra superior."
   }
 }

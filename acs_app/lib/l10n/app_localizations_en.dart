@@ -183,4 +183,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noProppedDoors => 'No doors open too long';
+
+  @override
+  String get loginTitle => 'Sign in';
+
+  @override
+  String get loginPrompt => 'Select a user';
+
+  @override
+  String get tooltipUnlockShortly => 'Unlock for a few seconds';
+
+  @override
+  String get userSelectorTooltip => 'Switch user';
 }

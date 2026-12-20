@@ -6,12 +6,10 @@ import 'package:logger/logger.dart';
 import '../model/tree.dart';
 import 'date_utils.dart';
 import 'request_timer.dart';
+import 'users.dart';
 
 // Si el servidor s'exposa amb ngrok, només cal canviar aquesta URL.
 const String baseUrl = 'http://localhost:8080';
-
-// L'app actua sempre amb la credencial de l'Ana (administradora).
-const String credential = '11343';
 
 // Ha de quedar ben per sobre dels 5 s del Thread.sleep(5000) de l'experiment
 // de retard (decisions §5): si no, es veuria l'error en lloc de la càrrega.
@@ -82,14 +80,14 @@ class ReaderResult {
   });
 }
 
-// action: open, close, lock o unlock. now només es passa als tests.
+// action: open, close, lock, unlock o unlock_shortly. now només es passa als tests.
 Future<ReaderResult> sendReader(
   String doorId,
   String action, {
   DateTime? now,
 }) async {
   final Uri uri = Uri.parse(
-    '$baseUrl/reader?credential=$credential&action=$action'
+    '$baseUrl/reader?credential=${currentUser.value!.credential}&action=$action'
     '&datetime=${formatDateTime(now ?? DateTime.now())}&doorId=$doorId',
   );
   final RequestTimer timer = RequestTimer('reader', '$doorId $action');
@@ -145,7 +143,7 @@ Future<AreaResult> sendArea(
   DateTime? now,
 }) async {
   final Uri uri = Uri.parse(
-    '$baseUrl/area?credential=$credential&action=$action'
+    '$baseUrl/area?credential=${currentUser.value!.credential}&action=$action'
     '&datetime=${formatDateTime(now ?? DateTime.now())}&areaId=$areaId',
   );
   final RequestTimer timer = RequestTimer('area', '$areaId $action');

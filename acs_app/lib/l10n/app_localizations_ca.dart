@@ -184,4 +184,16 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get noProppedDoors => 'Cap porta oberta massa estona';
+
+  @override
+  String get loginTitle => 'Iniciar sessió';
+
+  @override
+  String get loginPrompt => 'Selecciona un usuari';
+
+  @override
+  String get tooltipUnlockShortly => 'Desbloqueja uns segons';
+
+  @override
+  String get userSelectorTooltip => 'Canvia d\'usuari';
 }

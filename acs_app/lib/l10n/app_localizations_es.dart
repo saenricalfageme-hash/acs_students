@@ -184,4 +184,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noProppedDoors => 'Ninguna puerta abierta demasiado tiempo';
+
+  @override
+  String get loginTitle => 'Iniciar sesión';
+
+  @override
+  String get loginPrompt => 'Selecciona un usuario';
+
+  @override
+  String get tooltipUnlockShortly => 'Desbloquea unos segundos';
+
+  @override
+  String get userSelectorTooltip => 'Cambia de usuario';
 }

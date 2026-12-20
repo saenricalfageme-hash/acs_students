@@ -47,5 +47,9 @@
   "tabRecent": "Recent",
   "tabPropped": "Open too long",
   "noRecents": "You haven't visited any area or door yet.",
-  "noProppedDoors": "No doors open too long"
+  "noProppedDoors": "No doors open too long",
+  "loginTitle": "Sign in",
+  "loginPrompt": "Select a user",
+  "tooltipUnlockShortly": "Unlock for a few seconds",
+  "userSelectorTooltip": "Switch user"
 }

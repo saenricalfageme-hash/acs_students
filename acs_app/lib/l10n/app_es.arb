@@ -47,5 +47,9 @@
   "tabRecent": "Recientes",
   "tabPropped": "Abiertas demasiado tiempo",
   "noRecents": "Todavía no has visitado ninguna área ni puerta.",
-  "noProppedDoors": "Ninguna puerta abierta demasiado tiempo"
+  "noProppedDoors": "Ninguna puerta abierta demasiado tiempo",
+  "loginTitle": "Iniciar sesión",
+  "loginPrompt": "Selecciona un usuario",
+  "tooltipUnlockShortly": "Desbloquea unos segundos",
+  "userSelectorTooltip": "Cambia de usuario"
 }

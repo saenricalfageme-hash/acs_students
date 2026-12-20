@@ -8,6 +8,7 @@ import '../../model/tree.dart';
 import '../../widgets/error_message.dart';
 import '../../widgets/language_selector.dart';
 import '../../widgets/navigate_home.dart';
+import '../../widgets/user_selector.dart';
 import '../doors/screen_space.dart';
 import '../shortcuts/recent_items.dart';
 import '../shortcuts/screen_shortcuts.dart';
@@ -139,6 +140,7 @@ class _ScreenPartitionState extends State<ScreenPartition> {
           tooltip: AppLocalizations.of(context).shortcutsTooltip,
           onPressed: () => openShortcuts(context),
         ),
+        const UserSelector(),
         const LanguageSelector(),
         IconButton(
           icon: const Icon(Icons.home),

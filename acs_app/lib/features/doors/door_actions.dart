@@ -20,7 +20,7 @@ class DoorActions extends StatelessWidget {
   List<String> _actions() {
     switch (door.state) {
       case 'locked':
-        return <String>['unlock'];
+        return <String>['unlock', 'unlock_shortly'];
       case 'unlocked':
         return door.closed ? <String>['open', 'lock'] : <String>['close'];
       case 'unlocked_shortly':
@@ -39,6 +39,7 @@ class DoorActions extends StatelessWidget {
         <String, (IconData, String)>{
           'lock': (Icons.lock, texts.tooltipLock),
           'unlock': (Icons.lock_open, texts.tooltipUnlock),
+          'unlock_shortly': (Icons.lock_clock, texts.tooltipUnlockShortly),
           'open': (Icons.meeting_room_outlined, texts.tooltipOpen),
           'close': (Icons.door_front_door_outlined, texts.tooltipClose),
         };

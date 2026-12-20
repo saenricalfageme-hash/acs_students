@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:acs_app/core/api_client.dart';
 import 'package:acs_app/core/date_utils.dart';
+import 'package:acs_app/core/users.dart';
+import 'package:acs_app/features/shortcuts/recent_items.dart';
 import 'package:acs_app/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -120,9 +122,21 @@ void setSystemLocale(WidgetTester tester, Locale locale) {
 Future<void> pumpApp(
   WidgetTester tester, {
   Locale systemLocale = const Locale('ca'),
+  String user = 'Ana',
 }) async {
   setSystemLocale(tester, systemLocale);
+  // Una app nova cada vegada: si no, es reutilitzaria la pila de pantalles.
+  await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(const MyApp());
+  await loginAs(tester, user);
+}
+
+// Tria l'usuari a la pantalla d'inici de sessió i deixa que arrenqui la
+// càrrega de l'arrel.
+Future<void> loginAs(WidgetTester tester, String user) async {
+  await tester.tap(find.text(user));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
 }
 
 // Icona d'un badge d'estat (mida 20): les files també tenen botons d'icona
@@ -135,7 +149,8 @@ void main() {
   testWidgets('INV-6: mentre es carrega es veu l\'indicador i el botó Home', (
     WidgetTester tester,
   ) async {
-    final FakeServer server = FakeServer();
+    final FakeServer server = FakeServer()
+      ..delay = const Duration(seconds: 1);
     await withServer(server, () async {
       await pumpApp(tester);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -916,6 +931,7 @@ void main() {
         await leave(tester);
         setSystemLocale(tester, const Locale('es'));
         await tester.pumpWidget(const MyApp());
+        await loginAs(tester, 'Ana');
         await tester.pumpAndSettle();
         await tester.tap(find.text('ground_floor'));
         await tester.pumpAndSettle();
@@ -2059,6 +2075,206 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.textContaining('bloquejades'), findsNothing);
         await leave(tester);
+      });
+    });
+  });
+  group('Selecció d\'usuari i unlock_shortly', () {
+    const Map<String, String> credentials = <String, String>{
+      'Ana': '11343',
+      'Manel': '95783',
+      'Marta': '05827',
+      'Ernest': '74984',
+      'Eulalia': '43295',
+      'Bernat': '12345',
+      'Blai': '77532',
+    };
+
+    FakeServer lockedServer() {
+      final FakeServer server = FakeServer();
+      server.bodies['hall'] =
+          '{"access_doors":[{"fromSpace":"exterior","closed":true,'
+          '"toSpace":"hall","id":"D3","state":"locked"},'
+          '{"fromSpace":"stairs","closed":true,"toSpace":"hall","id":"D4",'
+          '"state":"unlocked"}],"id":"hall","class":"space"}';
+      return server;
+    }
+
+    Future<void> goToHall(WidgetTester tester) async {
+      await tester.tap(find.text('ground_floor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('hall'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('INV-5: l\'app s\'obre amb els 7 usuaris', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        setSystemLocale(tester, const Locale('ca'));
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(const MyApp());
+        expect(find.text('Iniciar sessió'), findsOneWidget);
+        expect(find.text('Selecciona un usuari'), findsOneWidget);
+        expect(users.length, 7);
+        for (final AppUser u in users) {
+          expect(find.text(u.name), findsOneWidget);
+          expect(find.text('${u.group} · ${u.credential}'), findsOneWidget);
+        }
+        expect(server.requested, isEmpty);
+      });
+    });
+
+    for (final MapEntry<String, String> e in credentials.entries) {
+      testWidgets('INV-5: ${e.key} envia credential=${e.value}', (
+        WidgetTester tester,
+      ) async {
+        final FakeServer server = lockedServer();
+        await withServer(server, () async {
+          await pumpApp(tester, user: e.key);
+          await tester.pumpAndSettle();
+          expect(find.text(e.key), findsOneWidget);
+          await tester.tap(find.byTooltip('Desbloqueja l\'àrea').first);
+          await tester.pumpAndSettle();
+          expect(
+            server.areaRequests.single.queryParameters['credential'],
+            e.value,
+          );
+          await goToHall(tester);
+          await tester.tap(find.byIcon(Icons.meeting_room_outlined).first);
+          await tester.pumpAndSettle();
+          expect(
+            server.readerRequests.single.queryParameters['credential'],
+            e.value,
+          );
+        });
+      });
+    }
+
+    testWidgets('INV-3: tocar l\'usuari permet triar-ne un altre', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = FakeServer();
+      await withServer(server, () async {
+        await pumpApp(tester, user: 'Marta');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Marta'));
+        await tester.pumpAndSettle();
+        expect(find.text('Selecciona un usuari'), findsOneWidget);
+        await loginAs(tester, 'Blai');
+        await tester.pumpAndSettle();
+        expect(find.text('Blai'), findsOneWidget);
+        expect(find.text('Marta'), findsNothing);
+        expect(currentUser.value!.credential, '77532');
+      });
+    });
+
+    testWidgets('INV-2: tots els usuaris veuen els mateixos botons', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = lockedServer();
+      await withServer(server, () async {
+        for (final AppUser u in users) {
+          final String name = u.name;
+          await pumpApp(tester, user: name);
+          await tester.pumpAndSettle();
+          await goToHall(tester);
+          expect(find.byTooltip('Desbloqueja'), findsOneWidget);
+          expect(find.byTooltip('Desbloqueja uns segons'), findsOneWidget);
+          // D4 desbloquejada i tancada: open i lock per a tothom.
+          expect(find.byTooltip('Obre'), findsOneWidget);
+          expect(find.byTooltip('Bloqueja'), findsOneWidget);
+        }
+      });
+    });
+
+    testWidgets('INV-3: canviar d\'usuari buida les dreceres recents', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = lockedServer();
+      await withServer(server, () async {
+        await pumpApp(tester, user: 'Marta');
+        await tester.pumpAndSettle();
+        await goToHall(tester);
+        expect(
+          RecentItems.instance.items.map((RecentItem i) => i.id),
+          contains('hall'),
+        );
+        await tester.tap(find.text('Marta'));
+        await tester.pumpAndSettle();
+        await loginAs(tester, 'Blai');
+        await tester.pumpAndSettle();
+        expect(
+          RecentItems.instance.items.map((RecentItem i) => i.id),
+          isNot(contains('hall')),
+        );
+      });
+    });
+
+    testWidgets('INV-2: Employee veu també els botons d\'àrea', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = lockedServer();
+      await withServer(server, () async {
+        await pumpApp(tester, user: 'Eulalia');
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('Bloqueja l\'àrea'), findsWidgets);
+        expect(find.byTooltip('Desbloqueja l\'àrea'), findsWidgets);
+        await goToHall(tester);
+        expect(find.byTooltip('Bloqueja l\'àrea'), findsWidgets);
+        expect(find.byTooltip('Desbloqueja l\'àrea'), findsWidgets);
+      });
+    });
+
+    testWidgets('INV-1/INV-4: unlock_shortly usa lock_clock i la petició '
+        'reader', (WidgetTester tester) async {
+      final FakeServer server = lockedServer();
+      server.readerBody =
+          '{"authorized":true,"action":"unlock_shortly","doorId":"D3",'
+          '"closed":true,"state":"unlocked_shortly","reasons":[]}';
+      server.readerDelay = const Duration(seconds: 1);
+      await withServer(server, () async {
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        await goToHall(tester);
+        expect(
+          find.descendant(
+            of: find.byTooltip('Desbloqueja uns segons'),
+            matching: find.byIcon(Icons.lock_clock),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.byTooltip('Desbloqueja uns segons'));
+        await tester.pump();
+        expect(find.byType(CircularProgressIndicator), findsWidgets);
+        await tester.pumpAndSettle();
+        expect(
+          server.readerRequests.single.queryParameters['action'],
+          'unlock_shortly',
+        );
+        expect(server.readerRequests.single.queryParameters['doorId'], 'D3');
+      });
+    });
+
+    testWidgets('INV-3: textos nous en castellà i anglès', (
+      WidgetTester tester,
+    ) async {
+      final FakeServer server = lockedServer();
+      await withServer(server, () async {
+        setSystemLocale(tester, const Locale('es'));
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(const MyApp());
+        expect(find.text('Iniciar sesión'), findsOneWidget);
+        expect(find.text('Selecciona un usuario'), findsOneWidget);
+        await loginAs(tester, 'Ana');
+        await tester.pumpAndSettle();
+        await goToHall(tester);
+        expect(find.byTooltip('Desbloquea unos segundos'), findsOneWidget);
+        await pumpApp(tester, systemLocale: const Locale('en'));
+        await tester.pumpAndSettle();
+        await goToHall(tester);
+        expect(find.byTooltip('Unlock for a few seconds'), findsOneWidget);
+        expect(find.byTooltip('Switch user'), findsOneWidget);
       });
     });
   });

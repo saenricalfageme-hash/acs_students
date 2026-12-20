@@ -388,6 +388,30 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Cap porta oberta massa estona'**
   String get noProppedDoors;
+
+  /// Títol de la pantalla d'inici de sessió.
+  ///
+  /// In ca, this message translates to:
+  /// **'Iniciar sessió'**
+  String get loginTitle;
+
+  /// Text que demana triar un usuari.
+  ///
+  /// In ca, this message translates to:
+  /// **'Selecciona un usuari'**
+  String get loginPrompt;
+
+  /// Tooltip del botó que desbloqueja una porta uns segons.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desbloqueja uns segons'**
+  String get tooltipUnlockShortly;
+
+  /// Tooltip del nom de l'usuari actual a la barra superior.
+  ///
+  /// In ca, this message translates to:
+  /// **'Canvia d\'usuari'**
+  String get userSelectorTooltip;
 }
 
 class _AppLocalizationsDelegate

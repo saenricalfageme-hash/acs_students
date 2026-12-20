@@ -9,6 +9,7 @@ import '../../widgets/door_state_badge.dart';
 import '../../widgets/error_message.dart';
 import '../../widgets/language_selector.dart';
 import '../../widgets/navigate_home.dart';
+import '../../widgets/user_selector.dart';
 import '../areas/screen_partition.dart';
 import '../doors/screen_space.dart';
 import 'recent_items.dart';
@@ -82,6 +83,7 @@ class _ScreenShortcutsState extends State<ScreenShortcuts> {
           foregroundColor: Theme.of(context).colorScheme.onPrimary,
           title: Text(texts.shortcutsTitle),
           actions: <Widget>[
+            const UserSelector(),
             const LanguageSelector(),
             IconButton(
               icon: const Icon(Icons.home),

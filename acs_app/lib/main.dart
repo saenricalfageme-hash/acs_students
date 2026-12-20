@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'features/areas/screen_partition.dart';
+import 'features/login/screen_login.dart';
 import 'l10n/app_localizations.dart';
 
 void main() {
@@ -59,8 +59,7 @@ class _MyAppState extends State<MyApp> {
             (Locale l) => l.languageCode == device?.languageCode,
             orElse: () => const Locale('en'),
           ),
-      // ROOT és l'id especial que el servidor tradueix a l'àrea arrel.
-      home: const ScreenPartition(id: 'ROOT'),
+      home: const ScreenLogin(),
     );
   }
 }

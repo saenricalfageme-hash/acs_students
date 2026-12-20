@@ -89,9 +89,13 @@ pantalles no saben res d'HTTP, i si canvia el servidor (per exemple amb ngrok) n
   servidor Java. Així el model del client i el del servidor es corresponen.
 - **Facade per a la xarxa:** les pantalles criden funcions com `getTree(id)` o
   `lockDoor(door)`. No construeixen URLs ni llegeixen codis HTTP.
-- **Credencial en una sola constant:** l'app actua sempre amb la credencial 11343 (Ana,
-  administradora), definida en una sola constant a `core/` i no repetida pel codi. Triar
-  l'usuari des de l'app queda fora d'abast.
+- **Selecció d'usuari:** en obrir l'app es tria un dels 7 usuaris (pantalla «Iniciar sessió») i
+  la credencial de l'usuari actual es fa servir a totes les peticions `reader` i `area`. La llista
+  d'usuaris, l'usuari actual i la credencial viuen només a `core/users.dart`. La llista és una
+  **còpia de demo** de les dades del servidor (`DirectoryUsers.java`), perquè el servidor no té cap
+  petició per obtenir-los. L'usuari actual es mostra a la barra superior i es pot canviar.
+  Tots els usuaris veuen els mateixos botons, segons l'estat de la porta: l'app no sap els
+  permisos de cada grup (§2) i és el servidor qui rebutja l'acció amb el motiu.
 - **Gestió d'estat amb `StatefulWidget` + `setState` + `FutureBuilder`**, com al tutorial.
   No fem servir Provider, Riverpod, Bloc ni similars: per a una app d'aquesta mida no aporten
   res i farien el codi més difícil d'explicar.
@@ -148,6 +152,9 @@ Proposta de codificació visual dels estats:
 | propped | avís | groc/ambre |
 | oberta / tancada | porta oberta / porta tancada | neutre |
 
+El botó de l'acció `unlock_shortly` (porta bloquejada) fa servir la mateixa icona que l'estat
+`unlocked_shortly` (`Icons.lock_clock`), amb tooltip traduït.
+
 ---
 
 ## 7. Canvis al servidor Java
@@ -197,7 +204,7 @@ Un botó d'icona a la barra de `ScreenPartition` i `ScreenSpace` obre una pantal
 pestanyes (`features/shortcuts/`):
 
 - **Recents:** les últimes 10 àrees visitades i portes sobre les quals s'ha actuat, només en
-  memòria (no es desen). Tocar-ne una navega a la seva pantalla; una porta porta a l'espai on és.
+  memòria (no es desen) i es buiden en triar un usuari (§4). Tocar-ne una navega a la seva pantalla; una porta porta a l'espai on és.
 - **Obertes massa estona:** les portes en estat `propped`, obtingudes amb la petició `refresh`
   que ja existeix (retorna totes les portes), amb el mateix refresc cada 5 s.
 
