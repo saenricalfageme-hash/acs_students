@@ -41,5 +41,11 @@
   "areaActionError": "{areaId}: the action could not be sent. Check the connection to the server.",
   "spaceLockSummary": "{locked} of {total} locked",
   "spaceAllLocked": "All doors locked",
-  "spaceAllUnlocked": "All doors unlocked"
+  "spaceAllUnlocked": "All doors unlocked",
+  "shortcutsTooltip": "Shortcuts",
+  "shortcutsTitle": "Shortcuts",
+  "tabRecent": "Recent",
+  "tabPropped": "Open too long",
+  "noRecents": "You haven't visited any area or door yet.",
+  "noProppedDoors": "No doors open too long"
 }

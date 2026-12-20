@@ -10,6 +10,8 @@ import '../../widgets/error_message.dart';
 import '../../widgets/language_selector.dart';
 import '../../widgets/navigate_home.dart';
 import '../areas/area_actions.dart';
+import '../shortcuts/recent_items.dart';
+import '../shortcuts/screen_shortcuts.dart';
 import 'door_actions.dart';
 
 class ScreenSpace extends StatefulWidget {
@@ -40,6 +42,7 @@ class _ScreenSpaceState extends State<ScreenSpace> {
   @override
   void initState() {
     super.initState();
+    RecentItems.instance.add(RecentItem(RecentKind.space, widget.id));
     _load();
     _timer = Timer.periodic(refreshPeriod, (_) => _refreshIfVisible());
   }
@@ -144,6 +147,11 @@ class _ScreenSpaceState extends State<ScreenSpace> {
             busy: _busy,
             onAction: (String action) => _actArea(areaId, action),
           ),
+        IconButton(
+          icon: const Icon(Icons.history),
+          tooltip: AppLocalizations.of(context).shortcutsTooltip,
+          onPressed: () => openShortcuts(context),
+        ),
         const LanguageSelector(),
         IconButton(
           icon: const Icon(Icons.home),
@@ -159,6 +167,13 @@ class _ScreenSpaceState extends State<ScreenSpace> {
     final AppLocalizations texts = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     setState(() => _busyDoorId = door.id);
+    RecentItems.instance.add(
+      RecentItem(
+        RecentKind.door,
+        door.id,
+        spaceId: door.toSpace ?? door.fromSpace ?? widget.id,
+      ),
+    );
     String message;
     try {
       final ReaderResult result = await sendReader(door.id, action);

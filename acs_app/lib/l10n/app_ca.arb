@@ -264,5 +264,29 @@
   "spaceAllUnlocked": "Totes les portes desbloquejades",
   "@spaceAllUnlocked": {
     "description": "Resum quan totes les portes de l'espai són unlocked."
+  },
+  "shortcutsTooltip": "Dreceres",
+  "@shortcutsTooltip": {
+    "description": "Tooltip del botó de dreceres."
+  },
+  "shortcutsTitle": "Dreceres",
+  "@shortcutsTitle": {
+    "description": "Títol de la pantalla de dreceres."
+  },
+  "tabRecent": "Recents",
+  "@tabRecent": {
+    "description": "Pestanya d'àrees i portes recents."
+  },
+  "tabPropped": "Obertes massa estona",
+  "@tabPropped": {
+    "description": "Pestanya de portes propped."
+  },
+  "noRecents": "Encara no has visitat cap àrea ni cap porta.",
+  "@noRecents": {
+    "description": "Missatge de la pestanya Recents buida."
+  },
+  "noProppedDoors": "Cap porta oberta massa estona",
+  "@noProppedDoors": {
+    "description": "Missatge quan cap porta és propped."
   }
 }

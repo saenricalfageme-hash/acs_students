@@ -166,4 +166,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get spaceAllUnlocked => 'Todas las puertas desbloqueadas';
+
+  @override
+  String get shortcutsTooltip => 'Atajos';
+
+  @override
+  String get shortcutsTitle => 'Atajos';
+
+  @override
+  String get tabRecent => 'Recientes';
+
+  @override
+  String get tabPropped => 'Abiertas demasiado tiempo';
+
+  @override
+  String get noRecents => 'Todavía no has visitado ninguna área ni puerta.';
+
+  @override
+  String get noProppedDoors => 'Ninguna puerta abierta demasiado tiempo';
 }

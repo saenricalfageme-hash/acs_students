@@ -27,7 +27,7 @@ Documents de referència (a `docs/`):
 4. Indicar quan totes les portes d'una àrea estan bloquejades o totes desbloquejades.
 5. Icones i colors intuïtius per als estats i les accions.
 
-**Fora d'abast si no queda temps:** dreceres a portes/àrees recents i a portes propped.
+**Dreceres (punt 5 dels suggeriments):** àrees i portes recents, i portes propped (§10).
 
 ---
 
@@ -67,6 +67,9 @@ lib/
     doors/
       screen_space.dart     → llista de portes d'un espai
       door_actions.dart     → obrir, tancar, bloquejar, desbloquejar una porta
+    shortcuts/
+      recent_items.dart     → àrees i portes recents, en memòria
+      screen_shortcuts.dart → pantalla amb "Recents" i "Obertes massa estona"
   widgets/
     door_state_badge.dart   → icona + color + text de l'estat d'una porta
     loading_overlay.dart    → indicador de càrrega sobre la llista
@@ -185,3 +188,24 @@ ja rebem, sense tocar el servidor.
 - L'app s'executa a Chrome: `flutter run -d chrome`.
 - El servidor ha d'estar engegat a `http://localhost:8080` abans d'obrir l'app.
 - El servidor ja envia `Access-Control-Allow-Origin: *`, així que no hi ha problemes de CORS.
+
+---
+
+## 10. Dreceres: recents i portes obertes massa estona
+
+Un botó d'icona a la barra de `ScreenPartition` i `ScreenSpace` obre una pantalla amb dues
+pestanyes (`features/shortcuts/`):
+
+- **Recents:** les últimes 10 àrees visitades i portes sobre les quals s'ha actuat, només en
+  memòria (no es desen). Tocar-ne una navega a la seva pantalla; una porta porta a l'espai on és.
+- **Obertes massa estona:** les portes en estat `propped`, obtingudes amb la petició `refresh`
+  que ja existeix (retorna totes les portes), amb el mateix refresc cada 5 s.
+
+Una àrea o porta compta com a recent encara que l'acció o la càrrega falli, perquè l'usuari hi
+ha interactuat igualment.
+
+**Es fa sense tocar el servidor.** No cal cap petició ni camp nous.
+
+**Descartat:** l'indicador «totes bloquejades» a les particions. Obligaria l'app a fer moltes
+peticions per partició (o a afegir càlcul al servidor) i el sobrecarregaria; es manté només a
+la pantalla d'un espai, on es calcula amb les portes que ja es reben.

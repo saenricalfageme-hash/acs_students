@@ -41,5 +41,11 @@
   "areaActionError": "{areaId}: no se ha podido enviar la acción. Comprueba la conexión con el servidor.",
   "spaceLockSummary": "{locked} de {total} bloqueadas",
   "spaceAllLocked": "Todas las puertas bloqueadas",
-  "spaceAllUnlocked": "Todas las puertas desbloqueadas"
+  "spaceAllUnlocked": "Todas las puertas desbloqueadas",
+  "shortcutsTooltip": "Atajos",
+  "shortcutsTitle": "Atajos",
+  "tabRecent": "Recientes",
+  "tabPropped": "Abiertas demasiado tiempo",
+  "noRecents": "Todavía no has visitado ninguna área ni puerta.",
+  "noProppedDoors": "Ninguna puerta abierta demasiado tiempo"
 }

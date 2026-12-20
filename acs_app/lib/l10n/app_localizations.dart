@@ -352,6 +352,42 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Totes les portes desbloquejades'**
   String get spaceAllUnlocked;
+
+  /// Tooltip del botó de dreceres.
+  ///
+  /// In ca, this message translates to:
+  /// **'Dreceres'**
+  String get shortcutsTooltip;
+
+  /// Títol de la pantalla de dreceres.
+  ///
+  /// In ca, this message translates to:
+  /// **'Dreceres'**
+  String get shortcutsTitle;
+
+  /// Pestanya d'àrees i portes recents.
+  ///
+  /// In ca, this message translates to:
+  /// **'Recents'**
+  String get tabRecent;
+
+  /// Pestanya de portes propped.
+  ///
+  /// In ca, this message translates to:
+  /// **'Obertes massa estona'**
+  String get tabPropped;
+
+  /// Missatge de la pestanya Recents buida.
+  ///
+  /// In ca, this message translates to:
+  /// **'Encara no has visitat cap àrea ni cap porta.'**
+  String get noRecents;
+
+  /// Missatge quan cap porta és propped.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cap porta oberta massa estona'**
+  String get noProppedDoors;
 }
 
 class _AppLocalizationsDelegate

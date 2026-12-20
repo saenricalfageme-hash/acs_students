@@ -42,6 +42,30 @@ Future<Tree> getTree(String areaId) async {
   }
 }
 
+// Totes les portes de l'edifici, amb la petició refresh que ja existeix (no se
+// n'usa el timestamp).
+Future<List<Door>> getAllDoors() async {
+  final Uri uri = Uri.parse('$baseUrl/refresh');
+  final RequestTimer timer = RequestTimer('refresh', 'all');
+  try {
+    final http.Response response = await http.get(uri).timeout(_timeout);
+    timer.done(response.statusCode);
+    _logger.d('GET $uri -> ${response.statusCode}\n${response.body}');
+    if (response.statusCode != 200) {
+      throw Exception('el servidor ha respost ${response.statusCode} a $uri');
+    }
+    final Map<String, dynamic> decoded = convert.jsonDecode(response.body);
+    return <Door>[
+      for (final Map<String, dynamic> d in decoded['doors'] ?? <dynamic>[])
+        Door.fromJson(d),
+    ];
+  } catch (e) {
+    timer.failed(e);
+    _logger.e('error a la petició $uri', error: e);
+    rethrow;
+  }
+}
+
 // Resposta del servidor a una petició reader. Tot el que se'n mostra surt
 // d'aquí (INV-1): l'app no decideix si l'acció és permesa.
 class ReaderResult {

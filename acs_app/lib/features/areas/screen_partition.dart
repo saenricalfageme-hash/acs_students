@@ -9,6 +9,8 @@ import '../../widgets/error_message.dart';
 import '../../widgets/language_selector.dart';
 import '../../widgets/navigate_home.dart';
 import '../doors/screen_space.dart';
+import '../shortcuts/recent_items.dart';
+import '../shortcuts/screen_shortcuts.dart';
 import 'area_actions.dart';
 
 class ScreenPartition extends StatefulWidget {
@@ -36,6 +38,10 @@ class _ScreenPartitionState extends State<ScreenPartition> {
   @override
   void initState() {
     super.initState();
+    // ROOT no es registra: el botó Home ja hi porta.
+    if (widget.id != 'ROOT') {
+      RecentItems.instance.add(RecentItem(RecentKind.partition, widget.id));
+    }
     _load();
     _timer = Timer.periodic(refreshPeriod, (_) => _refreshIfVisible());
   }
@@ -128,6 +134,11 @@ class _ScreenPartitionState extends State<ScreenPartition> {
       title: Text(title),
       actions: <Widget>[
         if (areaId != null) _buildAreaActions(areaId),
+        IconButton(
+          icon: const Icon(Icons.history),
+          tooltip: AppLocalizations.of(context).shortcutsTooltip,
+          onPressed: () => openShortcuts(context),
+        ),
         const LanguageSelector(),
         IconButton(
           icon: const Icon(Icons.home),

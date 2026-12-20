@@ -165,4 +165,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spaceAllUnlocked => 'All doors unlocked';
+
+  @override
+  String get shortcutsTooltip => 'Shortcuts';
+
+  @override
+  String get shortcutsTitle => 'Shortcuts';
+
+  @override
+  String get tabRecent => 'Recent';
+
+  @override
+  String get tabPropped => 'Open too long';
+
+  @override
+  String get noRecents => 'You haven\'t visited any area or door yet.';
+
+  @override
+  String get noProppedDoors => 'No doors open too long';
 }

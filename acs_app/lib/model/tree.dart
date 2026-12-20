@@ -29,6 +29,14 @@ class Door {
     this.fromSpace,
     this.toSpace,
   });
+
+  factory Door.fromJson(Map<String, dynamic> d) => Door(
+    id: d['id'],
+    state: d['state'],
+    closed: d['closed'],
+    fromSpace: d['fromSpace'],
+    toSpace: d['toSpace'],
+  );
 }
 
 // Arbre d'un sol nivell, tal com el retorna get_children: l'arrel i els seus
@@ -53,15 +61,7 @@ class Tree {
     } else if (dec['class'] == 'space') {
       final List<Door> children = <Door>[];
       for (final Map<String, dynamic> d in dec['access_doors']) {
-        children.add(
-          Door(
-            id: d['id'],
-            state: d['state'],
-            closed: d['closed'],
-            fromSpace: d['fromSpace'],
-            toSpace: d['toSpace'],
-          ),
-        );
+        children.add(Door.fromJson(d));
       }
       root = Space(dec['id'], children);
     } else {

@@ -166,4 +166,22 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get spaceAllUnlocked => 'Totes les portes desbloquejades';
+
+  @override
+  String get shortcutsTooltip => 'Dreceres';
+
+  @override
+  String get shortcutsTitle => 'Dreceres';
+
+  @override
+  String get tabRecent => 'Recents';
+
+  @override
+  String get tabPropped => 'Obertes massa estona';
+
+  @override
+  String get noRecents => 'Encara no has visitat cap àrea ni cap porta.';
+
+  @override
+  String get noProppedDoors => 'Cap porta oberta massa estona';
 }

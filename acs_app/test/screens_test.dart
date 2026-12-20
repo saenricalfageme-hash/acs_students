@@ -57,6 +57,10 @@ class FakeServer {
   Duration areaDelay = Duration.zero;
   int areaStatus = 200;
   bool areaDown = false;
+  // Peticions refresh (totes les portes), amb els mateixos controls.
+  int refreshCount = 0;
+  String refreshBody = '{"doors":[],"timestamp":"2026-01-01T00:00"}';
+  bool refreshDown = false;
 
   late final MockClient client = MockClient((http.Request req) async {
     if (req.url.path == '/reader') {
@@ -76,6 +80,11 @@ class FakeServer {
       if (areaDown) throw http.ClientException('caiguda', req.url);
       if (areaStatus != 200) return http.Response('', areaStatus);
       return http.Response(areaBody, 200);
+    }
+    if (req.url.path == '/refresh') {
+      refreshCount++;
+      if (refreshDown) throw http.ClientException('caiguda', req.url);
+      return http.Response(refreshBody, 200);
     }
     requested.add(req.url.query);
     // El servidor real decideix la resposta en rebre la petició, no quan
