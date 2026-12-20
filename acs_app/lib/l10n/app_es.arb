@@ -54,5 +54,8 @@
   "loginTitle": "Iniciar sesión",
   "loginPrompt": "Selecciona un usuario",
   "tooltipUnlockShortly": "Desbloquea unos segundos",
-  "userSelectorTooltip": "Cambia de usuario"
+  "userSelectorTooltip": "Cambia de usuario",
+  "simulatedTimeLabel": "Hora simulada",
+  "simulatedTimePickTooltip": "Elegir una hora simulada",
+  "simulatedTimeResetTooltip": "Volver a la hora real"
 }

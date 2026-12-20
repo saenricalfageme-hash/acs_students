@@ -430,6 +430,24 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Canvia d\'usuari'**
   String get userSelectorTooltip;
+
+  /// Text que indica que el rellotge mostra una hora simulada.
+  ///
+  /// In ca, this message translates to:
+  /// **'Hora simulada'**
+  String get simulatedTimeLabel;
+
+  /// Tooltip del botó que obre els selectors de data i hora simulades.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tria una hora simulada'**
+  String get simulatedTimePickTooltip;
+
+  /// Tooltip del botó que desactiva l'hora simulada.
+  ///
+  /// In ca, this message translates to:
+  /// **'Torna a l\'hora real'**
+  String get simulatedTimeResetTooltip;
 }
 
 class _AppLocalizationsDelegate

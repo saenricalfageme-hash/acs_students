@@ -58,6 +58,7 @@ lib/
     api_client.dart         → única peça que coneix URLs i HTTP (BASE_URL, sendRequest)
     request_timer.dart      → mesura i registra el temps de cada petició
     date_utils.dart         → format de data/hora que espera el servidor
+    app_clock.dart          → hora simulada de proves i currentTime()
   model/
     tree.dart               → Area, Partition, Space, Door, Tree (Composite)
   features/
@@ -73,6 +74,7 @@ lib/
   widgets/
     door_state_badge.dart   → icona + color + text de l'estat d'una porta
     loading_overlay.dart    → indicador de càrrega sobre la llista
+    clock_display.dart      → rellotge de la barra i selector d'hora simulada
   l10n/
     app_ca.arb, app_es.arb, app_en.arb
 ```
@@ -220,3 +222,21 @@ cada 5 s, una sola petició `refresh` amb totes les portes. Amb el `toSpace` de 
 calcula l'estat de cada àrea (icona + color + text; `propped` té prioritat). Això substitueix
 l'alternativa descartada d'una petició per partició: només hi ha una petició cada 5 s, i el
 servidor no canvia.
+
+---
+
+## 11. Rellotge i hora simulada
+
+La barra superior mostra un rellotge (data, dia de la setmana i hora, traduïts a ca/es/en) i un
+botó per triar una **hora simulada**. És un mode de proves, com el selector del simulador, per
+demostrar els horaris dels grups (un Employee només entra dins el seu horari) sense esperar ni
+canviar el rellotge de l'ordinador.
+
+- L'hora simulada és **fixa** (no avança), només **en memòria** (no es desa) i viu a
+  `core/app_clock.dart` (`simulatedTime`, `currentTime()`), com `currentUser`. Es manté en
+  canviar d'usuari o d'idioma.
+- Només les peticions `reader` i `area` la fan servir al paràmetre `datetime`; `get_children`
+  i `refresh` no en porten.
+- Si és activa, el rellotge es mostra amb un altre color i el text «Hora simulada»; un botó
+  torna a l'hora real.
+- L'app no decideix si una acció és permesa per l'horari (§2): el servidor respon.

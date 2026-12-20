@@ -213,4 +213,13 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get userSelectorTooltip => 'Canvia d\'usuari';
+
+  @override
+  String get simulatedTimeLabel => 'Hora simulada';
+
+  @override
+  String get simulatedTimePickTooltip => 'Tria una hora simulada';
+
+  @override
+  String get simulatedTimeResetTooltip => 'Torna a l\'hora real';
 }

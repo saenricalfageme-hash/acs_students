@@ -54,5 +54,8 @@
   "loginTitle": "Sign in",
   "loginPrompt": "Select a user",
   "tooltipUnlockShortly": "Unlock for a few seconds",
-  "userSelectorTooltip": "Switch user"
+  "userSelectorTooltip": "Switch user",
+  "simulatedTimeLabel": "Simulated time",
+  "simulatedTimePickTooltip": "Pick a simulated time",
+  "simulatedTimeResetTooltip": "Back to real time"
 }

@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 
 import '../model/tree.dart';
+import 'app_clock.dart';
 import 'date_utils.dart';
 import 'request_timer.dart';
 import 'users.dart';
@@ -126,7 +127,7 @@ Future<ReaderResult> sendReader(
 }) async {
   final Uri uri = Uri.parse(
     '$baseUrl/reader?credential=${currentUser.value!.credential}&action=$action'
-    '&datetime=${formatDateTime(now ?? DateTime.now())}&doorId=$doorId',
+    '&datetime=${formatDateTime(now ?? currentTime())}&doorId=$doorId',
   );
   final RequestTimer timer = RequestTimer('reader', '$doorId $action');
   try {
@@ -182,7 +183,7 @@ Future<AreaResult> sendArea(
 }) async {
   final Uri uri = Uri.parse(
     '$baseUrl/area?credential=${currentUser.value!.credential}&action=$action'
-    '&datetime=${formatDateTime(now ?? DateTime.now())}&areaId=$areaId',
+    '&datetime=${formatDateTime(now ?? currentTime())}&areaId=$areaId',
   );
   final RequestTimer timer = RequestTimer('area', '$areaId $action');
   try {

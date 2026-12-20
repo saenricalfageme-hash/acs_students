@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../l10n/app_localizations.dart';
 import '../../model/tree.dart';
+import '../../widgets/clock_display.dart';
 import '../../widgets/door_state_badge.dart';
 import '../../widgets/error_message.dart';
 import '../../widgets/language_selector.dart';
@@ -83,6 +84,7 @@ class _ScreenShortcutsState extends State<ScreenShortcuts> {
           foregroundColor: Theme.of(context).colorScheme.onPrimary,
           title: Text(texts.shortcutsTitle),
           actions: <Widget>[
+            const ClockDisplay(),
             const UserSelector(),
             const LanguageSelector(),
             IconButton(

@@ -321,5 +321,17 @@
   "userSelectorTooltip": "Canvia d'usuari",
   "@userSelectorTooltip": {
     "description": "Tooltip del nom de l'usuari actual a la barra superior."
+  },
+  "simulatedTimeLabel": "Hora simulada",
+  "@simulatedTimeLabel": {
+    "description": "Text que indica que el rellotge mostra una hora simulada."
+  },
+  "simulatedTimePickTooltip": "Tria una hora simulada",
+  "@simulatedTimePickTooltip": {
+    "description": "Tooltip del botó que obre els selectors de data i hora simulades."
+  },
+  "simulatedTimeResetTooltip": "Torna a l'hora real",
+  "@simulatedTimeResetTooltip": {
+    "description": "Tooltip del botó que desactiva l'hora simulada."
   }
 }

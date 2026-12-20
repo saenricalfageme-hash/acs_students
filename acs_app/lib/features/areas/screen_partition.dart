@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../model/area_door_summary.dart';
 import '../../model/tree.dart';
 import '../../widgets/area_lock_indicator.dart';
+import '../../widgets/clock_display.dart';
 import '../../widgets/error_message.dart';
 import '../../widgets/language_selector.dart';
 import '../../widgets/navigate_home.dart';
@@ -179,6 +180,7 @@ class _ScreenPartitionState extends State<ScreenPartition> {
           tooltip: AppLocalizations.of(context).shortcutsTooltip,
           onPressed: () => openShortcuts(context),
         ),
+        const ClockDisplay(),
         const UserSelector(),
         const LanguageSelector(),
         IconButton(
