@@ -353,6 +353,24 @@ abstract class AppLocalizations {
   /// **'Totes les portes desbloquejades'**
   String get spaceAllUnlocked;
 
+  /// Indicador d'una àrea quan totes les seves portes són locked.
+  ///
+  /// In ca, this message translates to:
+  /// **'Totes bloquejades'**
+  String get areaAllLocked;
+
+  /// Indicador d'una àrea quan totes les seves portes són unlocked.
+  ///
+  /// In ca, this message translates to:
+  /// **'Totes desbloquejades'**
+  String get areaAllUnlocked;
+
+  /// Indicador d'una àrea amb portes propped.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count, plural, =1{1 oberta massa estona} other{{count} obertes massa estona}}'**
+  String areaProppedDoors(int count);
+
   /// Tooltip del botó de dreceres.
   ///
   /// In ca, this message translates to:

@@ -40,6 +40,44 @@ Future<Tree> getTree(String areaId) async {
   }
 }
 
+// L'estructura es demana una sola vegada per arrencada; si falla, el següent
+// intent la torna a demanar.
+Future<BuildingIndex>? _buildingIndex;
+BuildingIndex? _seededIndex;
+
+Future<BuildingIndex> getBuildingIndex() {
+  final BuildingIndex? seeded = _seededIndex;
+  if (seeded != null) return Future<BuildingIndex>.value(seeded);
+  final Future<BuildingIndex> future = _buildingIndex ??= _fetchBuildingIndex();
+  future.catchError((Object _) {
+    if (identical(_buildingIndex, future)) _buildingIndex = null;
+    return BuildingIndex(<Tree>[]);
+  });
+  return future;
+}
+
+// Només per als tests: oblida l'estructura en cache o hi posa una de feta.
+void resetBuildingIndex([BuildingIndex? seed]) {
+  _buildingIndex = null;
+  _seededIndex = seed;
+}
+
+// get_children només baixa un nivell: es demana cada partició.
+Future<BuildingIndex> _fetchBuildingIndex() async {
+  final List<Tree> trees = <Tree>[];
+  Future<void> visit(String id) async {
+    final Tree tree = await getTree(id);
+    trees.add(tree);
+    await Future.wait(<Future<void>>[
+      for (final Area child in tree.root.children.whereType<Partition>())
+        visit(child.id),
+    ]);
+  }
+
+  await visit('ROOT');
+  return BuildingIndex(trees);
+}
+
 // Totes les portes de l'edifici, amb la petició refresh que ja existeix (no se
 // n'usa el timestamp).
 Future<List<Door>> getAllDoors() async {

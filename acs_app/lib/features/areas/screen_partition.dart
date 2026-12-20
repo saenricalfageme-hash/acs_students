@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../l10n/app_localizations.dart';
+import '../../model/area_door_summary.dart';
 import '../../model/tree.dart';
+import '../../widgets/area_lock_indicator.dart';
 import '../../widgets/error_message.dart';
 import '../../widgets/language_selector.dart';
 import '../../widgets/navigate_home.dart';
@@ -35,6 +37,12 @@ class _ScreenPartitionState extends State<ScreenPartition> {
   // FutureBuilder es reconstrueix a cada refresc i perdria l'indicador.
   String? _busyAreaId;
   late final Timer _timer;
+  // Estructura de l'edifici (una sola vegada per arrencada) i últimes portes
+  // rebudes amb un únic refresh per cicle.
+  BuildingIndex? _index;
+  List<Door>? _lastDoors;
+  bool _loadingDoors = false;
+  bool _doorsFailed = false;
 
   @override
   void initState() {
@@ -68,6 +76,37 @@ class _ScreenPartitionState extends State<ScreenPartition> {
     // frame següent) i l'error sortiria com a no gestionat. getTree ja el
     // registra i el FutureBuilder el rep igualment.
     futureTree.ignore();
+    _loadDoors();
+  }
+
+  // Si falla, es manté l'últim estat bo i es mostra el banner d'error i l'estructura es
+  // reintenta al refresc següent.
+  Future<void> _loadDoors() async {
+    if (_loadingDoors) return;
+    _loadingDoors = true;
+    try {
+      final BuildingIndex? index = _index ?? await _tryIndex();
+      final List<Door> doors = await getAllDoors();
+      if (!mounted) return;
+      setState(() {
+        _index = index;
+        _lastDoors = doors;
+        _doorsFailed = false;
+      });
+    } catch (_) {
+      // Ja registrat per getAllDoors. L'estat mostrat pot estar caducat.
+      if (mounted) setState(() => _doorsFailed = true);
+    } finally {
+      _loadingDoors = false;
+    }
+  }
+
+  Future<BuildingIndex?> _tryIndex() async {
+    try {
+      return await getBuildingIndex();
+    } catch (_) {
+      return null;
+    }
   }
 
   // Mentre hi ha una acció en curs no es refresca res: en acabar es torna a
@@ -98,7 +137,7 @@ class _ScreenPartitionState extends State<ScreenPartition> {
             appBar: _buildAppBar(root.id, areaId: widget.id),
             body: Column(
               children: <Widget>[
-                if (snapshot.hasError) const ErrorBanner(),
+                if (snapshot.hasError || _doorsFailed) const ErrorBanner(),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.all(16.0),
@@ -217,20 +256,40 @@ class _ScreenPartitionState extends State<ScreenPartition> {
     );
   }
 
+  // Sense estructura o sense portes encara, la fila no mostra indicador.
+  Widget _buildTrailing(String areaId) {
+    final BuildingIndex? index = _index;
+    final List<Door>? doors = _lastDoors;
+    final Widget actions = _buildAreaActions(areaId);
+    if (index == null || doors == null) return actions;
+    final AreaDoorSummary summary = summarizeAreaDoors(
+      index.spacesOf(areaId),
+      doors,
+    );
+    if (summary.total == 0) return actions;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        AreaLockIndicator(summary: summary),
+        actions,
+      ],
+    );
+  }
+
   Widget _buildRow(Area area) {
     assert(area is Partition || area is Space);
     if (area is Partition) {
       return ListTile(
         leading: const Icon(Icons.layers),
         title: Text(area.id),
-        trailing: _buildAreaActions(area.id),
+        trailing: _buildTrailing(area.id),
         onTap: () => _navigateDownPartition(area.id),
       );
     } else {
       return ListTile(
         leading: const Icon(Icons.meeting_room),
         title: Text(area.id),
-        trailing: _buildAreaActions(area.id),
+        trailing: _buildTrailing(area.id),
         onTap: () => _navigateDownSpace(area.id),
       );
     }

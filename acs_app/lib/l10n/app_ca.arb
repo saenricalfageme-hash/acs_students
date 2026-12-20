@@ -265,6 +265,23 @@
   "@spaceAllUnlocked": {
     "description": "Resum quan totes les portes de l'espai són unlocked."
   },
+  "areaAllLocked": "Totes bloquejades",
+  "@areaAllLocked": {
+    "description": "Indicador d'una àrea quan totes les seves portes són locked."
+  },
+  "areaAllUnlocked": "Totes desbloquejades",
+  "@areaAllUnlocked": {
+    "description": "Indicador d'una àrea quan totes les seves portes són unlocked."
+  },
+  "areaProppedDoors": "{count, plural, =1{1 oberta massa estona} other{{count} obertes massa estona}}",
+  "@areaProppedDoors": {
+    "description": "Indicador d'una àrea amb portes propped.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shortcutsTooltip": "Dreceres",
   "@shortcutsTooltip": {
     "description": "Tooltip del botó de dreceres."

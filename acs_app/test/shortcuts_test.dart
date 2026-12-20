@@ -1,4 +1,6 @@
+import 'package:acs_app/core/api_client.dart';
 import 'package:acs_app/features/shortcuts/recent_items.dart';
+import 'package:acs_app/model/tree.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +20,9 @@ Future<void> openShortcutsScreen(WidgetTester tester) async {
 }
 
 void main() {
+  // Estructura buida: els tests anteriors a l'indicador no demanen res més.
+  setUp(() => resetBuildingIndex(BuildingIndex(<Tree>[])));
+
   setUp(() => RecentItems.instance.clear());
 
   test('SC-04: sense duplicats i màxim 10, el més antic cau', () {
@@ -156,19 +161,21 @@ void main() {
     await withServer(server, () async {
       await pumpApp(tester);
       await tester.pumpAndSettle();
+      // La pantalla d'àrees ja ha fet el seu refresh d'indicadors.
+      final int base = server.refreshCount;
       await openShortcutsScreen(tester);
       await tester.tap(find.text('Obertes massa estona'));
       await tester.pumpAndSettle();
-      expect(server.refreshCount, 1);
+      expect(server.refreshCount, base + 1);
 
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      expect(server.refreshCount, 2);
+      expect(server.refreshCount, base + 2);
 
       server.refreshDown = true;
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      expect(server.refreshCount, 3);
+      expect(server.refreshCount, base + 3);
       expect(find.text('D9'), findsOneWidget);
       expect(find.byType(ErrorBanner), findsOneWidget);
     });

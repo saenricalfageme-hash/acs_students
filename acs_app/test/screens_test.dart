@@ -4,6 +4,7 @@ import 'package:acs_app/core/api_client.dart';
 import 'package:acs_app/core/date_utils.dart';
 import 'package:acs_app/core/users.dart';
 import 'package:acs_app/features/shortcuts/recent_items.dart';
+import 'package:acs_app/model/tree.dart';
 import 'package:acs_app/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -146,11 +147,13 @@ Finder badgeIcon(IconData icon) => find.byWidgetPredicate(
 );
 
 void main() {
+  // Estructura buida: els tests anteriors a l'indicador no demanen res més.
+  setUp(() => resetBuildingIndex(BuildingIndex(<Tree>[])));
+
   testWidgets('INV-6: mentre es carrega es veu l\'indicador i el botó Home', (
     WidgetTester tester,
   ) async {
-    final FakeServer server = FakeServer()
-      ..delay = const Duration(seconds: 1);
+    final FakeServer server = FakeServer()..delay = const Duration(seconds: 1);
     await withServer(server, () async {
       await pumpApp(tester);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);

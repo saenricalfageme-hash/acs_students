@@ -173,9 +173,10 @@ JSON de `get_children`, calculat al servidor reutilitzant el `GetDoorsGivingAcce
 existent.
 
 **Per què:** la resposta de `get_children` d'una partició (profunditat 1) no inclou l'estat de
-les portes de les àrees filles. Calcular-ho a l'app voldria dir moltes peticions i duplicar
-lògica. A la pantalla d'un espai no cal: l'indicador es calcula amb l'estat de les portes que
-ja rebem, sense tocar el servidor.
+les portes de les àrees filles. Calcular-ho a l'app per partició voldria dir moltes peticions;
+al final es fa al client amb l'estructura (una vegada) i un únic `refresh` (§10), de manera que
+aquest camp opcional no ha calgut. A la pantalla d'un espai l'indicador es calcula amb l'estat
+de les portes que ja rebem.
 
 ---
 
@@ -213,6 +214,9 @@ ha interactuat igualment.
 
 **Es fa sense tocar el servidor.** No cal cap petició ni camp nous.
 
-**Descartat:** l'indicador «totes bloquejades» a les particions. Obligaria l'app a fer moltes
-peticions per partició (o a afegir càlcul al servidor) i el sobrecarregaria; es manté només a
-la pantalla d'un espai, on es calcula amb les portes que ja es reben.
+**Indicador d'estat de les portes a les files de `ScreenPartition`:** l'app demana l'estructura
+de l'edifici una sola vegada per arrencada (un `get_children` per partició, fet pel client) i,
+cada 5 s, una sola petició `refresh` amb totes les portes. Amb el `toSpace` de cada porta es
+calcula l'estat de cada àrea (icona + color + text; `propped` té prioritat). Això substitueix
+l'alternativa descartada d'una petició per partició: només hi ha una petició cada 5 s, i el
+servidor no canvia.

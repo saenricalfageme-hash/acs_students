@@ -69,3 +69,39 @@ class Tree {
     }
   }
 }
+
+// Quins espais conté cada àrea, construït amb els arbres de totes les
+// particions (un get_children per partició). Un espai conté el seu propi id.
+class BuildingIndex {
+  final Map<String, List<Area>> _childrenOf = <String, List<Area>>{};
+
+  BuildingIndex(List<Tree> partitions) {
+    for (final Tree t in partitions) {
+      _childrenOf[t.root.id] = List<Area>.from(
+        t.root.children.whereType<Area>(),
+      );
+    }
+  }
+
+  Set<String> spacesOf(String areaId) {
+    final Set<String> spaces = <String>{};
+    final List<String> pending = <String>[areaId];
+    while (pending.isNotEmpty) {
+      final String id = pending.removeLast();
+      final List<Area>? children = _childrenOf[id];
+      if (children == null) {
+        // Sense fills coneguts: és un espai (o una partició no carregada).
+        spaces.add(id);
+        continue;
+      }
+      for (final Area child in children) {
+        if (child is Space) {
+          spaces.add(child.id);
+        } else {
+          pending.add(child.id);
+        }
+      }
+    }
+    return spaces;
+  }
+}

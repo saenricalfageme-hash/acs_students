@@ -167,6 +167,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceAllUnlocked => 'All doors unlocked';
 
   @override
+  String get areaAllLocked => 'All locked';
+
+  @override
+  String get areaAllUnlocked => 'All unlocked';
+
+  @override
+  String areaProppedDoors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open too long',
+      one: '1 open too long',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get shortcutsTooltip => 'Shortcuts';
 
   @override
