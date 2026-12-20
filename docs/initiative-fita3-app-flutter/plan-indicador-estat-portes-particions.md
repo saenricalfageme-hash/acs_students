@@ -3,7 +3,7 @@ title: "Indicador d'estat de les portes a les files de ScreenPartition"
 type: feature
 ticket: ''
 created: '2026-12-20'
-status: built
+status: done
 baseline_revision: 'fa892c9f5586627457a2703136492da7eacc7c2e'
 route: full
 route_source: auto
